@@ -3,10 +3,6 @@ stages:
 
 telegram_notify:
   stage: notify
-  image: alpine:latest
-
-  before_script:
-    - apk add --no-cache git curl
 
   script:
     - git show --stat --oneline HEAD > changes.txt
