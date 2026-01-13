@@ -1,19 +1,18 @@
 #!/bin/bash
 set -e
-set -x  # <-- Debug, zeigt jeden Befehl
+set -x
 
-echo "GITLAB_USER_NAME: $GITLAB_USER_NAME"
-echo "CI_COMMIT_REF_NAME: $CI_COMMIT_REF_NAME"
-echo "CI_COMMIT_MESSAGE: $CI_COMMIT_MESSAGE"
-echo "TELEGRAM_BOT_TOKEN: $TELEGRAM_BOT_TOKEN"
-echo "TELEGRAM_CHAT_ID: $TELEGRAM_CHAT_ID"
+# Token & Chat sauber trimmen
+BOT_TOKEN=$(echo "$TELEGRAM_BOT_TOKEN" | tr -d '\n')
+CHAT_ID=$(echo "$TELEGRAM_CHAT_ID" | tr -d '\n')
 
+# Git Changes
 CHANGES=$(git --no-pager show -1 --stat --oneline || echo "Could not get changes")
-echo "CHANGES: $CHANGES"
 
-MESSAGE="New commit by ${GITLAB_USER_NAME} on ${CI_COMMIT_REF_NAME}: ${CI_COMMIT_MESSAGE}. Changes: ${CHANGES}"
-echo "MESSAGE: $MESSAGE"
+# Message kompakt
+MESSAGE="New commit by ${GITLAB_USER_NAME} on ${CI_COMMIT_REF_NAME}: ${CI_COMMIT_MESSAGE}. Changes: $(echo "$CHANGES" | tr '\n' ' | ')"
 
-curl -v -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-  --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+# Telegram senden
+curl -s -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+  --data-urlencode "chat_id=${CHAT_ID}" \
   --data-urlencode "text=${MESSAGE}" || echo "Curl failed"
