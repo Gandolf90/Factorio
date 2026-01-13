@@ -6,7 +6,7 @@ telegram_notify:
 
   script:
     - |
-      CHANGES="$(git show --stat --oneline HEAD)"
+      CHANGES="$(git --no-pager show -1 --stat --oneline)"
 
       MESSAGE="New commit
       Author: ${GITLAB_USER_NAME}
