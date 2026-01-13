@@ -14,6 +14,10 @@ Blueprints/
 │   │   ├── EarlyGame/
 │   │   ├── LateGame/
 │   │   └── StarterBases/
+│   ├── Gleba/
+│   │   ├── EarlyGame/
+│   │   ├── LateGame/
+│   │   └── StarterBases/
 │   ├── Vulcanus/
 │   │   ├── EarlyGame/
 │   │   ├── LateGame/
