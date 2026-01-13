@@ -2,17 +2,22 @@
 set -e
 set -x
 
-# Token & Chat sauber trimmen
 BOT_TOKEN=$(echo "$TELEGRAM_BOT_TOKEN" | tr -d '\n')
 CHAT_ID=$(echo "$TELEGRAM_CHAT_ID" | tr -d '\n')
 
 # Git Changes
 CHANGES=$(git --no-pager show -1 --stat --oneline || echo "Could not get changes")
 
-# Message kompakt
-MESSAGE="New commit by ${GITLAB_USER_NAME} on ${CI_COMMIT_REF_NAME}: ${CI_COMMIT_MESSAGE}. Changes: $(echo "$CHANGES" | tr '\n' ' | ')"
+# Nachricht hübsch formatieren
+MESSAGE="📦 *Neuer Commit*\n\
+👤 *Autor:* ${GITLAB_USER_NAME}\n\
+🌿 *Branch:* ${CI_COMMIT_REF_NAME}\n\
+📝 *Message:* ${CI_COMMIT_MESSAGE}\n\n\
+📂 *Changes:*\n\`\`\`\n${CHANGES}\n\`\`\`\n\
+🔗 https://gitlab.com/${CI_PROJECT_PATH}/-/commit/${CI_COMMIT_SHA}"
 
-# Telegram senden
+# Telegram senden (Markdown)
 curl -s -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
   --data-urlencode "chat_id=${CHAT_ID}" \
-  --data-urlencode "text=${MESSAGE}" || echo "Curl failed"
+  --data-urlencode "text=${MESSAGE}" \
+  -d "parse_mode=Markdown" || echo "Curl failed"
