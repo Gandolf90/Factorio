@@ -5,15 +5,19 @@ telegram_notify:
   stage: notify
 
   script:
-    - git show --stat --oneline HEAD > changes.txt
     - |
-      MESSAGE=$(printf "New commit\nAuthor: %s\nBranch: %s\nMessage: %s\n\nChanges:\n%s\n\nLink:\nhttps://gitlab.com/%s/-/commit/%s" \
-        "$GITLAB_USER_NAME" \
-        "$CI_COMMIT_REF_NAME" \
-        "$CI_COMMIT_MESSAGE" \
-        "$(cat changes.txt)" \
-        "$CI_PROJECT_PATH" \
-        "$CI_COMMIT_SHA")
+      CHANGES="$(git show --stat --oneline HEAD)"
+
+      MESSAGE="New commit
+      Author: ${GITLAB_USER_NAME}
+      Branch: ${CI_COMMIT_REF_NAME}
+      Message: ${CI_COMMIT_MESSAGE}
+
+      Changes:
+      ${CHANGES}
+
+      Link:
+      https://gitlab.com/${CI_PROJECT_PATH}/-/commit/${CI_COMMIT_SHA}"
 
       curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
         --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
