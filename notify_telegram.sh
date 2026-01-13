@@ -17,7 +17,7 @@ MESSAGE="📦 *Neuer Commit*
 ${CHANGES}
 \`\`\`
 
-🔗 https://gitlab.com/${CI_PROJECT_PATH}/-/commit/${CI_COMMIT_SHA}"
+🔗 https://gitlab.koenig.ipv64.net/${CI_PROJECT_PATH}/-/commit/${CI_COMMIT_SHA}"
 
 curl -s -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
   --data-urlencode "chat_id=${CHAT_ID}" \
