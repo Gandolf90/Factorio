@@ -214,7 +214,14 @@ local function report(i, r)
     end
   end
   for n,c in pairs(bad) do out(t.name, "FEHLER ohne/zu wenig Strom:", n, c) r.ok=false end
-  if t.sim == "craft" then
+  if t.sim == "solar" then
+    local acc, nets = 0, {}
+    for _,a in pairs(s.find_entities_filtered{name="accumulator"}) do acc = acc + a.energy; nets[a.electric_network_id or -1] = true end
+    for _,p in pairs(s.find_entities_filtered{name="solar-panel"}) do nets[p.electric_network_id or -1] = true end
+    local n = 0; for k in pairs(nets) do n = n + 1 end
+    out(t.name, "Solar: Akku-Energie MJ", math.floor(acc / 1e6), "Netze", n)
+    if acc <= 0 or n ~= 1 or nets[-1] then r.ok = false end
+  elseif t.sim == "craft" then
     local idle, total, done = {}, 0, 0
     for _,m in pairs(s.find_entities_filtered{type={"assembling-machine","furnace"}}) do
       total = total + 1

@@ -41,6 +41,8 @@ MITTEL = [
                    desc="Eisenplatten + Kohle auf das mittlere rote Band, Stahl kommt außen raus. Eine volle Spur Eisenplatten (15/s) reicht für 24 Stahlöfen."),
     mining_field("Bergbaufeld 24 Bohrer", 6, pole="medium-electric-pole",
                  desc="24 elektrische Bohrer, Band in der Mitte (Ausgang oben), Mittelmasten."),
+    solar_block("Solarfeld 18x18 (24 Panels / 26 Akkus)",
+                desc="Ca. 1,0 MW Tag-und-Nacht-Leistung auf Nauvis (Spitze 1,44 MW). Umspannwerk in der Mitte; Blöcke lückenlos nebeneinander setzen, sie verbinden sich selbst. An ein bestehendes Netz: ein Mast/Umspannwerk in Reichweite (18 Felder)."),
     double_track("Doppelgleis gerade 32", 32, desc=D_TRACK),
     double_curve("Doppelgleis Kurve 90°", desc=D_TRACK),
     station("Ladebahnhof 1-4", 4, loading=True, ins="fast-inserter", name="Erz Laden",

@@ -351,3 +351,21 @@ def transport_ship(label, rockets=False, desc=""):
         items.append(("rocket", 100))
     b.sim = dict(platform=True, sim="hub", hub_items=items, expect=[])
     return b
+
+
+def solar_block(label, desc=""):
+    """18x18-Block: Umspannwerk in der Mitte, 24 Solarpanels, 26 Akkus (Verhältnis ~0,84 für Nauvis-Nächte).
+    Lückenlos aneinanderreihbar, Umspannwerke verbinden sich automatisch (Abstand 18)."""
+    b = BP(label, desc, icons=["solar-panel", "accumulator"])
+    for py in (1.5, 4.5, 13.5, 16.5):
+        for k in range(6):
+            b.add("solar-panel", 3 * k + 1.5, py)
+    for ay in (7, 9, 11):
+        for k in range(9):
+            ax = 2 * k + 1
+            if ay == 9 and ax == 9:
+                b.add("substation", 9, 9)
+            else:
+                b.add("accumulator", ax, ay)
+    b.sim = dict(sim="solar")
+    return b

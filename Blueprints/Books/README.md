@@ -32,22 +32,23 @@ Datei: [`Mittel/buch.txt`](Mittel/buch.txt)
 - **Stahlofen-Schmelze 24 (Eisen/Kupfer)** ([einzeln](Mittel/01-stahlofen-schmelze-24-eisen-kupfer.txt)) – 24 Stahlöfen, schnelle Greifarme, Mittelmasten, rotes Band. Mittleres Band: eine Spur Erz (15/s = genau 24 Stahlöfen), eine Spur Kohle. Für mehr einfach nebeneinander setzen.
 - **Stahl-Schmelze 24** ([einzeln](Mittel/02-stahl-schmelze-24.txt)) – Eisenplatten + Kohle auf das mittlere rote Band, Stahl kommt außen raus. Eine volle Spur Eisenplatten (15/s) reicht für 24 Stahlöfen.
 - **Bergbaufeld 24 Bohrer** ([einzeln](Mittel/03-bergbaufeld-24-bohrer.txt)) – 24 elektrische Bohrer, Band in der Mitte (Ausgang oben), Mittelmasten.
-- **Doppelgleis gerade 32** ([einzeln](Mittel/04-doppelgleis-gerade-32.txt)) – Rechtsverkehr: Ostgleis nach Norden, Westgleis nach Süden (Abstand 4 Felder). Passt an alle Bahnhöfe und Kurven dieses Buchs.
-- **Doppelgleis Kurve 90°** ([einzeln](Mittel/05-doppelgleis-kurve-90.txt)) – Rechtsverkehr: Ostgleis nach Norden, Westgleis nach Süden (Abstand 4 Felder). Passt an alle Bahnhöfe und Kurven dieses Buchs.
-- **Ladebahnhof 1-4** ([einzeln](Mittel/06-ladebahnhof-1-4.txt)) – Endbahnhof mit Wendeschleife am Ende des Doppelgleises: Zug kommt auf dem Ostgleis, wendet in der Schleife und hält auf dem Westgleis. Zuglimit 1. Band (links, fließt nach Norden) -> Stahlkisten -> Waggons.
-- **Entladebahnhof 1-4** ([einzeln](Mittel/07-entladebahnhof-1-4.txt)) – Endbahnhof mit Wendeschleife am Ende des Doppelgleises: Zug kommt auf dem Ostgleis, wendet in der Schleife und hält auf dem Westgleis. Zuglimit 1. Waggons -> Stahlkisten -> Band (links, fließt nach Süden).
-- **Ölraffinerie 5 (fortgeschritten)** ([einzeln](Mittel/08-oelraffinerie-5-fortgeschritten.txt)) – 5 Raffinerien. Unten links rein: Wasser (obere Leitung) und Rohöl (untere). Oben rechts raus: Schweröl, Leichtöl, Petroleum (von unten nach oben).
-- **Cracken Schweröl -> Leichtöl** ([einzeln](Mittel/09-cracken-schweroel-leichtoel.txt)) – Links rein: Wasser (untere Leitung), Schweröl (obere). Leichtöl kommt unten raus.
-- **Cracken Leichtöl -> Petroleum** ([einzeln](Mittel/10-cracken-leichtoel-petroleum.txt)) – Links rein: Wasser (untere Leitung), Leichtöl (obere). Petroleum kommt unten raus.
-- **Kunststoff (8 Chemiewerke)** ([einzeln](Mittel/11-kunststoff-8-chemiewerke.txt)) – Petroleum oben links rein, Kohle auf das unterste Band, Kunststoff aufs Band darüber.
-- **Schwefel (4 Chemiewerke)** ([einzeln](Mittel/12-schwefel-4-chemiewerke.txt)) – Links rein: Wasser (untere Leitung), Petroleum (obere). Schwefel kommt unten aufs Band.
-- **Schwefelsäure (3 Chemiewerke)** ([einzeln](Mittel/13-schwefelsaeure-3-chemiewerke.txt)) – Band oben: Eisen + Schwefel, Wasserleitung darunter. Säure kommt unten raus.
-- **Schmiermittel (2 Chemiewerke)** ([einzeln](Mittel/14-schmiermittel-2-chemiewerke.txt)) – Schweröl oben links rein, Schmiermittel unten raus.
-- **Rote Schaltkreise (2 Kabel : 10 Schaltkreise)** ([einzeln](Mittel/15-rote-schaltkreise-2-kabel-10-schaltkreise.txt)) – Kupfer aufs obere Band, Kunststoff auf die linke Spur des 3. Bandes (Kabel kommen auf die rechte), grüne Schaltkreise aufs 4. Band. Rote Schaltkreise ganz unten.
-- **Motoren (10 Montagen)** ([einzeln](Mittel/16-motoren-10-montagen.txt)) – Eisen aufs obere Band, Stahl auf die linke Spur des 3. Bandes. Zahnräder/Rohre werden selbst gebaut. Motoren ganz unten.
-- **Militär-Wissenschaft (schwarz, 8 Montagen)** ([einzeln](Mittel/17-militaer-wissenschaft-schwarz-8-montagen.txt)) – Band 1: panzerbrechende Munition + Granaten, Band 2: Mauern. Wissenschaft unten.
-- **Blaue Wissenschaft (12 Montagen)** ([einzeln](Mittel/18-blaue-wissenschaft-12-montagen.txt)) – Band 1: rote Schaltkreise + Motoren, Band 2: Schwefel. Wissenschaft unten.
-- **Transportschiff (innere Planeten)** ([einzeln](Mittel/19-transportschiff-innere-planeten.txt)) – Für Nauvis <-> Vulcanus / Gleba / Fulgora. Am Hub ausrichten. Treibstoff + Oxidator aus Asteroiden, Wasser aus Eis. Munition per Hub-Anforderung (Magazine/Panzerbrechende) – ein Filter-Greifarm legt sie auf das Turmband.
+- **Solarfeld 18x18 (24 Panels / 26 Akkus)** ([einzeln](Mittel/04-solarfeld-18x18-24-panels-26-akkus.txt)) – Ca. 1,0 MW Tag-und-Nacht-Leistung auf Nauvis (Spitze 1,44 MW). Umspannwerk in der Mitte; Blöcke lückenlos nebeneinander setzen, sie verbinden sich selbst. An ein bestehendes Netz: ein Mast/Umspannwerk in Reichweite (18 Felder).
+- **Doppelgleis gerade 32** ([einzeln](Mittel/05-doppelgleis-gerade-32.txt)) – Rechtsverkehr: Ostgleis nach Norden, Westgleis nach Süden (Abstand 4 Felder). Passt an alle Bahnhöfe und Kurven dieses Buchs.
+- **Doppelgleis Kurve 90°** ([einzeln](Mittel/06-doppelgleis-kurve-90.txt)) – Rechtsverkehr: Ostgleis nach Norden, Westgleis nach Süden (Abstand 4 Felder). Passt an alle Bahnhöfe und Kurven dieses Buchs.
+- **Ladebahnhof 1-4** ([einzeln](Mittel/07-ladebahnhof-1-4.txt)) – Endbahnhof mit Wendeschleife am Ende des Doppelgleises: Zug kommt auf dem Ostgleis, wendet in der Schleife und hält auf dem Westgleis. Zuglimit 1. Band (links, fließt nach Norden) -> Stahlkisten -> Waggons.
+- **Entladebahnhof 1-4** ([einzeln](Mittel/08-entladebahnhof-1-4.txt)) – Endbahnhof mit Wendeschleife am Ende des Doppelgleises: Zug kommt auf dem Ostgleis, wendet in der Schleife und hält auf dem Westgleis. Zuglimit 1. Waggons -> Stahlkisten -> Band (links, fließt nach Süden).
+- **Ölraffinerie 5 (fortgeschritten)** ([einzeln](Mittel/09-oelraffinerie-5-fortgeschritten.txt)) – 5 Raffinerien. Unten links rein: Wasser (obere Leitung) und Rohöl (untere). Oben rechts raus: Schweröl, Leichtöl, Petroleum (von unten nach oben).
+- **Cracken Schweröl -> Leichtöl** ([einzeln](Mittel/10-cracken-schweroel-leichtoel.txt)) – Links rein: Wasser (untere Leitung), Schweröl (obere). Leichtöl kommt unten raus.
+- **Cracken Leichtöl -> Petroleum** ([einzeln](Mittel/11-cracken-leichtoel-petroleum.txt)) – Links rein: Wasser (untere Leitung), Leichtöl (obere). Petroleum kommt unten raus.
+- **Kunststoff (8 Chemiewerke)** ([einzeln](Mittel/12-kunststoff-8-chemiewerke.txt)) – Petroleum oben links rein, Kohle auf das unterste Band, Kunststoff aufs Band darüber.
+- **Schwefel (4 Chemiewerke)** ([einzeln](Mittel/13-schwefel-4-chemiewerke.txt)) – Links rein: Wasser (untere Leitung), Petroleum (obere). Schwefel kommt unten aufs Band.
+- **Schwefelsäure (3 Chemiewerke)** ([einzeln](Mittel/14-schwefelsaeure-3-chemiewerke.txt)) – Band oben: Eisen + Schwefel, Wasserleitung darunter. Säure kommt unten raus.
+- **Schmiermittel (2 Chemiewerke)** ([einzeln](Mittel/15-schmiermittel-2-chemiewerke.txt)) – Schweröl oben links rein, Schmiermittel unten raus.
+- **Rote Schaltkreise (2 Kabel : 10 Schaltkreise)** ([einzeln](Mittel/16-rote-schaltkreise-2-kabel-10-schaltkreise.txt)) – Kupfer aufs obere Band, Kunststoff auf die linke Spur des 3. Bandes (Kabel kommen auf die rechte), grüne Schaltkreise aufs 4. Band. Rote Schaltkreise ganz unten.
+- **Motoren (10 Montagen)** ([einzeln](Mittel/17-motoren-10-montagen.txt)) – Eisen aufs obere Band, Stahl auf die linke Spur des 3. Bandes. Zahnräder/Rohre werden selbst gebaut. Motoren ganz unten.
+- **Militär-Wissenschaft (schwarz, 8 Montagen)** ([einzeln](Mittel/18-militaer-wissenschaft-schwarz-8-montagen.txt)) – Band 1: panzerbrechende Munition + Granaten, Band 2: Mauern. Wissenschaft unten.
+- **Blaue Wissenschaft (12 Montagen)** ([einzeln](Mittel/19-blaue-wissenschaft-12-montagen.txt)) – Band 1: rote Schaltkreise + Motoren, Band 2: Schwefel. Wissenschaft unten.
+- **Transportschiff (innere Planeten)** ([einzeln](Mittel/20-transportschiff-innere-planeten.txt)) – Für Nauvis <-> Vulcanus / Gleba / Fulgora. Am Hub ausrichten. Treibstoff + Oxidator aus Asteroiden, Wasser aus Eis. Munition per Hub-Anforderung (Magazine/Panzerbrechende) – ein Filter-Greifarm legt sie auf das Turmband.
 
 ## Late – Spätes Spiel
 
