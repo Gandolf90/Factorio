@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def lua(v):
+    if v is None: return "nil"
     if isinstance(v, bool): return "true" if v else "false"
     if isinstance(v, (int, float)): return repr(v)
     if isinstance(v, str): return json.dumps(v, ensure_ascii=False)

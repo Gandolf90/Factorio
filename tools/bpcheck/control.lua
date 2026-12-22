@@ -48,6 +48,9 @@ local function setup(i, t)
     r.platform = p
   else
     s = lab_surface("t"..i)
+    if t.planet then
+      for k,v in pairs(prototypes.space_location[t.planet].surface_properties) do s.set_property(k, v) end
+    end
   end
   r.s = s
   local inv, st = stack_for(t.str)
@@ -83,7 +86,8 @@ local function setup(i, t)
   end
   local n = 0
   for _,g in pairs(s.find_entities_filtered{name="entity-ghost"}) do
-    if g.ghost_type ~= "space-platform-hub" then
+    if not g.valid then
+    elseif g.ghost_type ~= "space-platform-hub" then
       local _, e = g.revive{raise_revive=false}
       if e then n = n + 1 else out(t.name, "FEHLER nicht belebbar:", g.ghost_name, serpent.line(g.position)) r.ok=false end
     else g.destroy() end
@@ -105,7 +109,7 @@ local function setup(i, t)
     local done = false
     for _,p in pairs(poles) do
       if done then break end
-      for dx=-3,3 do for dy=-3,3 do
+      for dx=-8,8 do for dy=-8,8 do
         if not done then
           local pp = {p.position.x+dx, p.position.y+dy}
           if s.can_place_entity{name="electric-energy-interface", position=pp, force="player"} then
@@ -161,6 +165,34 @@ end
 
 local function step(i, r, tick)
   local t = r.t
+  if t.feeds and r.ok then
+    if not r.feedents then
+      r.feedents = {}
+      for _,f in ipairs(t.feeds) do
+        local pos = {f[2] + r.off.x, f[3] + r.off.y}
+        local e
+        if f[1] == "belt" then e = r.s.find_entities_filtered{type="transport-belt", position=pos}[1]
+        else e = r.s.find_entities_filtered{type={"pipe","pipe-to-ground"}, position=pos}[1] end
+        if not e then out(t.name, "FEHLER Einspeisepunkt fehlt", f[1], f[2], f[3]) r.ok = false end
+        r.feedents[#r.feedents+1] = {f, e}
+      end
+    end
+    for _,fe in pairs(r.feedents) do
+      local f, e = fe[1], fe[2]
+      if e and e.valid then
+        if f[1] == "belt" then
+          for li,nm in pairs({[defines.transport_line.left_line]=f[4], [defines.transport_line.right_line]=f[5]}) do
+            if nm and nm ~= "" then
+              local l = e.get_transport_line(li)
+              if l.can_insert_at_back() then l.insert_at_back({name=nm}) end
+            end
+          end
+        elseif f[4] and f[4] ~= "" then
+          e.insert_fluid{name=f[4], amount=200}
+        end
+      end
+    end
+  end
   if t.sim == "smelter" and r.ok then
     for _,b in pairs(r.s.find_entities_filtered{type="transport-belt"}) do
       if math.abs(b.position.x - (t.in_x + r.off.x)) < 0.01 and math.abs(b.position.y - (t.in_y + r.off.y)) < 0.01 then
@@ -182,7 +214,25 @@ local function report(i, r)
     end
   end
   for n,c in pairs(bad) do out(t.name, "FEHLER ohne/zu wenig Strom:", n, c) r.ok=false end
-  if t.sim == "smelter" then
+  if t.sim == "craft" then
+    local idle, total, done = {}, 0, 0
+    for _,m in pairs(s.find_entities_filtered{type={"assembling-machine","furnace"}}) do
+      total = total + 1
+      done = done + m.products_finished
+      if m.products_finished == 0 then
+        local rc = m.get_recipe() and m.get_recipe().name or "?"
+        idle[rc] = (idle[rc] or 0) + 1
+      end
+    end
+    out(t.name, "Fertigung: Maschinen", total, "Produkte", done)
+    for rc,c in pairs(idle) do out(t.name, "FEHLER untätig:", rc, c) r.ok = false end
+    if t.out_fluid then
+      local amt = 0
+      for _,p in pairs(s.find_entities_filtered{type={"pipe","pipe-to-ground"}}) do amt = amt + p.get_fluid_count(t.out_fluid) end
+      out(t.name, "Ausgabe", t.out_fluid, math.floor(amt))
+      if amt < 1 then r.ok = false end
+    end
+  elseif t.sim == "smelter" then
     local done, idle = 0, 0
     for _,f in pairs(s.find_entities_filtered{type="furnace"}) do
       done = done + f.products_finished

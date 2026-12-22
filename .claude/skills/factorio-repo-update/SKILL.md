@@ -14,7 +14,7 @@ Repo: https://gitlab.koenig.host/Josua/factorio (Branch `main`). **Jede Commit-M
    `tools/server_stand.sh`
    (SSH `josua@gameservertwo.koenig.host -p 2222`, liest per `sudo -n` aus `/home/amp/.ampdata/instances/Factorio01/factorio/server`.)
 3. **Bücher erzeugen**: `python3 tools/gen.py` → `Blueprints/Books/{Start,Mittel,Late}/buch.txt`, einzelne Blaupausen daneben und `Blueprints/Books/README.md`.
-   - Inhalt der Bücher: `tools/books.py`. Bauformen (Schmelze, Bergbau, Bahnhof, Schiff …): `tools/designs.py`. Hilfen (Blueprint-Format, Schienen-Turtle, Fundament): `tools/bp.py`.
+   - Inhalt der Bücher: `tools/books.py`. Bauformen (Schmelze, Bergbau, Bahnhof, Schiff …): `tools/designs.py`; Öl, Chemie, Montage-Reihen und Planeten-Wissenschaften: `tools/designs2.py`. Hilfen (Blueprint-Format, Schienen-Turtle, Fundament): `tools/bp.py`.
    - Vorhandene Blaupausen aus dem Repo lassen sich per Pfad in eine Buchliste in `books.py` aufnehmen.
 4. **Prüfen** (Pflicht vor dem Push): `tools/check.sh`
    - Lädt beim ersten Mal Factorio-Headless in der Version aus `SERVER.md` nach `tools/.factorio` (kostenlos, enthält Space Age).
