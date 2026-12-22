@@ -50,6 +50,7 @@ def test_entry(bp):
 def main():
     out_dir = os.path.join(ROOT, "Blueprints", "Books")
     tests = []
+    all_books = []
     readme = ["# Blaupausen-Bücher", "",
               "Automatisch erzeugt mit `tools/gen.py` und im echten Factorio (Headless, gleiche Version wie der Server) geprüft mit `tools/check.sh`.",
               "Import im Spiel: Inhalt von `buch.txt` kopieren -> Blaupausen-Bibliothek -> *Zeichenkette importieren*. Einzelne Blaupausen liegen daneben.", ""]
@@ -76,10 +77,15 @@ def main():
                 lbl = o.get("blueprint", {}).get("label") or os.path.basename(it)
                 readme.append(f"- **{lbl}** – übernommen aus [`{it}`](../../{it})")
         readme.append("")
-        s = encode(book(title, objs, desc, icons))
+        bk = book(title, objs, desc, icons)
+        all_books.append(bk)
+        s = encode(bk)
         assert decode(s)["blueprint_book"]["label"] == title
         open(os.path.join(d, "buch.txt"), "w").write(s + "\n")
         print(f"{key}: {len(objs)} Blaupausen, {len(s)} Zeichen")
+    s = encode(book("Josuas Sammlung (Start/Mittel/Late)", all_books, "Alle drei Bücher in einem.", ["blueprint-book"]))
+    open(os.path.join(out_dir, "alle-buecher.txt"), "w").write(s + "\n")
+    readme.insert(3, "**Alles auf einmal:** [`alle-buecher.txt`](alle-buecher.txt) enthält alle drei Bücher in einem Buch.\n")
     open(os.path.join(out_dir, "README.md"), "w").write("\n".join(readme))
     if "--test" in sys.argv:
         p = sys.argv[sys.argv.index("--test") + 1]
