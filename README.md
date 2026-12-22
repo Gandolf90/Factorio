@@ -49,6 +49,14 @@ Blueprints/
 
 ---
 
+## 📚 Blaupausen-Bücher (Start / Mittel / Late)
+
+Fertige Bücher unter [`Blueprints/Books/`](Blueprints/Books/README.md) – Schmelzen, Bergbaufelder, Dampfkraftwerk, Doppelgleis mit Kurve, Lade-/Entladebahnhöfe mit Wendeschleife und Raumschiffe für jede Spielphase.
+Sie werden mit `tools/gen.py` erzeugt und mit `tools/check.sh` im echten Factorio geprüft. Server-Version und Mods stehen in [`SERVER.md`](SERVER.md).
+Aktualisieren: Skill `factorio-repo-update` (`.claude/skills/`) bzw. `tools/server_stand.sh` → `tools/gen.py` → `tools/check.sh`.
+
+---
+
 ## 🌍 Planeten-Blueprints
 
 Jeder Planet besitzt einen eigenen Ordner mit folgender Unterteilung:

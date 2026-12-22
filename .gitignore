@@ -1,0 +1,3 @@
+tools/.factorio/
+tools/__pycache__/
+tools/bpcheck/tests.lua
