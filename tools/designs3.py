@@ -590,7 +590,7 @@ def science_platform_big(label, desc=""):
     # Westen: Sammler, Magazine (nur solange < 20 im Hub), Turm
     b.add("asteroid-collector", -6.5, -2.5, W); b.add("inserter", -4.5, -2.5, W)
     b.add("assembling-machine-2", -6.5, 1.5, recipe="firearm-magazine")
-    mag = b.add("inserter", -4.5, 0.5, E, control_behavior={"circuit_enable_disable": True,
+    mag = b.add("inserter", -4.5, 0.5, E, control_behavior={"circuit_enabled": True,
                 "circuit_condition": {"first_signal": {"type": "item", "name": "firearm-magazine"}, "constant": 20, "comparator": "<"}})
     b.wires.append([hub, 1, mag, 1])
     b.add("inserter", -4.5, 2.5, W)
@@ -698,6 +698,30 @@ def promethium_ship(label, desc=""):
                  insert=[["fusion-reactor", "fusion-power-cell", 20], ["assembling-machine-2", "fluoroketone-cold-barrel", 20]],
                  feeds=[["belt", -44.5, -13.5, "promethium-asteroid-chunk", "promethium-asteroid-chunk"]],
                  expect=["promethium-asteroid-chunk"], turrets_min=4, boot_mw=15, boot_ticks=3000, fusion=True)
+    return b
+
+
+def promethium_science_platform(label, desc=""):
+    """Promethium-Wissenschaft geht nur ohne Schwerkraft: Plattform über Nauvis. 2 Kryo-Anlagen nehmen Biter-Eier,
+    Quantenprozessoren und Promethium-Brocken aus dem Hub und geben die Wissenschaft zurück. 2 Geschütztürme, Solar."""
+    b = BP(label, desc, icons=["cryogenic-plant", "promethium-science-pack"])
+    b.add("space-platform-hub", 0, 0)
+    for cx, i_in, i_out in ((-2.5, -3.5, -1.5), (2.5, 1.5, 3.5)):
+        b.add("cryogenic-plant", cx, -7.5, N, recipe="promethium-science-pack")
+        b.add("bulk-inserter", i_in, -4.5, S)     # Hub -> Anlage
+        b.add("bulk-inserter", i_out, -4.5, N)    # Anlage -> Hub
+    for tx, ix, d in ((-6, -4.5, E), (6, 4.5, W)):
+        b.add("gun-turret", tx, 0)
+        b.add("inserter", ix, -0.5, d)            # Magazine aus dem Hub
+    for bx in (-2, 2):     # Frachtbuchten: Brocken stapeln nur bis 1, 25 je Durchgang -> Hub allein (59 Plätze) reicht nicht
+        for by in (6, 10):
+            b.add("cargo-bay", bx, by)
+    for k in range(8):
+        for x in (-9.5, -6.5, -3.5, -0.5, 2.5, 5.5, 8.5):
+            b.add("solar-panel", x, 14.5 + 3 * k)
+    b.fill_tiles("space-platform-foundation")
+    b.sim = dict(platform=True, sim="hub", expect=[], expect_made=["promethium-science-pack"], turrets_min=2,
+                 hub_items=[("biter-egg", 40), ("quantum-processor", 10), ("promethium-asteroid-chunk", 75), ("firearm-magazine", 20)])
     return b
 
 

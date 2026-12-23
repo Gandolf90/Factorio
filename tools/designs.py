@@ -251,7 +251,7 @@ def science_platform(label, desc=""):
     # Westen/Osten: Asteroidensammler, Munitionsmontage
     b.add("asteroid-collector", -6.5, -2.5, W); b.add("inserter", -4.5, -2.5, W)
     b.add("assembling-machine-2", -6.5, 1.5, recipe="firearm-magazine")
-    mag = b.add("inserter", -4.5, 0.5, E, control_behavior={"circuit_enable_disable": True,
+    mag = b.add("inserter", -4.5, 0.5, E, control_behavior={"circuit_enabled": True,
                 "circuit_condition": {"first_signal": {"type": "item", "name": "firearm-magazine"}, "constant": 20, "comparator": "<"}})
     b.wires.append([hub, 1, mag, 1])   # rotes Kabel: nur Eisen nachlegen, solange < 20 Magazine im Hub
     b.add("inserter", -4.5, 2.5, W)

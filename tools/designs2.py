@@ -190,22 +190,24 @@ def refinery_block(label, n, desc=""):
 
 
 # ------------------------------------------------------------------ Space Age
-def foundry_row(label, recipe, n, items=("", ""), fluid="", desc="", planet="vulcanus"):
-    """Gießerei: Gegenstände rein + Flüssigkeit unten (y 8.5), Ausgabe-Gegenstand auf Band y .5."""
-    b = BP(label, desc, icons=["foundry", recipe])
+def foundry_row(label, recipe, n, items=("", ""), fluid="", desc="", planet="vulcanus", machine="foundry", icons=None):
+    """Gießerei (oder andere 5x5-Maschine): Gegenstände rein + Flüssigkeit unten (y 8.5), Ausgabe-Gegenstand auf Band y .5."""
+    b = BP(label, desc, icons=icons or [machine, recipe])
     L = 5 * n + 1
     _belt(b, 0.5, 0, L, "turbo-transport-belt"); _belt(b, 1.5, 0, L, "turbo-transport-belt")
     for k in range(n):
         x = 5 * k
-        b.add("foundry", x + 2.5, 5.5, N, recipe=recipe)
+        b.add(machine, x + 2.5, 5.5, N, recipe=recipe)
         b.add("fast-inserter", x + 0.5, 2.5, N)
         b.add("long-handed-inserter", x + 1.5, 2.5, S)
         b.add(MP, x + 3.5, 2.5)
-    for x in range(0, L):
-        b.add("pipe", x + 0.5, 8.5)
+    if fluid:
+        for x in range(0, L):
+            b.add("pipe", x + 0.5, 8.5)
     b.autowire()
     _feed(b, "belt", 0.5, 1.5, items[0], items[1])
-    _feed(b, "fluid", 0.5, 8.5, fluid)
+    if fluid:
+        _feed(b, "fluid", 0.5, 8.5, fluid)
     b.sim.update(power=True, sim="craft", planet=planet)
     return b
 

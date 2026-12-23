@@ -44,6 +44,8 @@ Datei: [`02-Wissenschaft/buch.txt`](02-Wissenschaft/buch.txt)
 - **Fulgora: Elektromagnetische Wissenschaft (4)** ([einzeln](02-Wissenschaft/08-fulgora-elektromagnetische-wissenschaft-4.txt)) – Band oben: Superkondensatoren + Akkus. Holmiumlösung in die obere Leitung, Elektrolyt in die untere. Wissenschaft unten.
 - **Gleba: Agrarwissenschaft (8 Biokammern)** ([einzeln](02-Wissenschaft/09-gleba-agrarwissenschaft-8-biokammern.txt)) – Band 1: Bioflux + Pentapoden-Eier, Band 2: Nährstoffe. Wissenschaft unten – verdirbt, schnell abtransportieren.
 - **Aquilo: Kryo-Wissenschaft (3)** ([einzeln](02-Wissenschaft/10-aquilo-kryo-wissenschaft-3.txt)) – Eis + Lithiumplatten aufs obere Band, kaltes Fluorketon ins Sammelrohr oben, heißes kommt unten raus (zurück zum Kühlen). Wissenschaft aufs untere Band. Aquilo: Wärmeleitungen in allen Lücken, Heizturm links – Festbrennstoff/Raketentreibstoff unter den Brenner-Greifarm legen (Band oder Kiste) oder die Leitungen an eine vorhandene Heizung anschließen.
+- **Promethium-Wissenschaft: Biter-Eier (3 gefangene Brutstätten)** ([einzeln](02-Wissenschaft/11-promethium-wissenschaft-biter-eier-3-gefangene-brutstaetten.txt)) – Auf Nauvis. Gefangene Brutstätten (Fangroboter-Rakete auf eine Brutstätte, dann abbauen) fressen Bioflux vom unteren Band und legen Biter-Eier aufs obere. Eier verderben nach 30 min und schlüpfen dann – sofort per Rakete zur Promethium-Plattform, Band nicht stauen lassen.
+- **Promethium-Wissenschaft (Plattform, 2 Kryo-Anlagen)** ([einzeln](02-Wissenschaft/12-promethium-wissenschaft-plattform-2-kryo-anlagen.txt)) – Plattform im Nauvis-Orbit (Promethium-Wissenschaft geht nur ohne Schwerkraft). Hub anfordern: Biter-Eier, Quantenprozessoren, Magazine; Promethium-Brocken bringt das Promethium-Schiff (Hub an Hub abwerfen). Je 25 Brocken + 10 Eier + 1 Quantenprozessor = 10 Wissenschaft, zurück in den Hub und per Abwurf zu den Laboren. 4 Frachtbuchten unter dem Hub, weil Brocken nur bis 1 stapeln (Platz für ~130 Brocken). Strom: 56 Solarpanels (im Orbit immer Sonne).
 
 ## Schaltkreise
 
@@ -84,6 +86,8 @@ Datei: [`05-Energie/buch.txt`](05-Energie/buch.txt)
 - **Kovarex-Anreicherung (4 Zentrifugen)** ([einzeln](05-Energie/06-kovarex-anreicherung-4-zentrifugen.txt)) – Band 1: U-235 + U-238 (zum Anfahren 40 U-235 je Zentrifuge). Ergebnis aufs zweite Band. Langsam (60 s je Durchgang), aber jeder Durchgang bringt +1 U-235.
 - **Uran-Brennstäbe (2 Montagen)** ([einzeln](05-Energie/07-uran-brennstaebe-2-montagen.txt)) – Band 1: Eisen + U-235, Band 2: U-238. Brennstäbe aufs dritte Band. Reicht für viele Kraftwerke: ein 2x2 braucht nur 1 Brennstab alle 50 s.
 - **Repo-Schiff Aquilo-Schiff mit Atomkraft** ([einzeln](05-Energie/08-repo-schiff-aquilo-schiff-mit-atomkraft.txt)) – 
+- **Kernbrennstoff (4 Zentrifugen)** ([einzeln](05-Energie/09-kernbrennstoff-4-zentrifugen.txt)) – Band 1: Raketentreibstoff + U-235. Kernbrennstoff aufs dritte Band – bester Brennstoff für Züge.
+- **Brennstab-Wiederaufbereitung (2 Zentrifugen)** ([einzeln](05-Energie/10-brennstab-wiederaufbereitung-2-zentrifugen.txt)) – Band 1: verbrauchte Brennstäbe (aus den Reaktoren). U-238 aufs dritte Band, zurück in die Brennstab-Linie.
 
 ## Öl und Chemie
 
@@ -100,20 +104,24 @@ Datei: [`06-Oel/buch.txt`](06-Oel/buch.txt)
 - **Schwefel (4 Chemiewerke)** ([einzeln](06-Oel/07-schwefel-4-chemiewerke.txt)) – Links rein: Wasser (untere Leitung), Petroleum (obere). Schwefel kommt unten aufs Band.
 - **Schwefelsäure (3 Chemiewerke)** ([einzeln](06-Oel/08-schwefelsaeure-3-chemiewerke.txt)) – Band oben: Eisen + Schwefel, Wasserleitung darunter. Säure kommt unten raus.
 - **Schmiermittel (2 Chemiewerke)** ([einzeln](06-Oel/09-schmiermittel-2-chemiewerke.txt)) – Schweröl oben links rein, Schmiermittel unten raus.
-- **Batterien (6 Chemiewerke)** ([einzeln](06-Oel/10-batterien-6-chemiewerke.txt)) – Schwefelsäure oben links, Eisen + Kupfer aufs unterste Band, Batterien darüber.
-- **Festbrennstoff aus Leichtöl (4 Chemiewerke)** ([einzeln](06-Oel/11-festbrennstoff-aus-leichtoel-4-chemiewerke.txt)) – Leichtöl oben links rein, Festbrennstoff aufs Band unten.
-- **Raketentreibstoff (6)** ([einzeln](06-Oel/12-raketentreibstoff-6.txt)) – Festbrennstoff aufs untere Band, Leichtöl ins Rohr unten. Raketentreibstoff aufs obere Band.
+- **Festbrennstoff aus Petroleum (4 Chemiewerke)** ([einzeln](06-Oel/10-festbrennstoff-aus-petroleum-4-chemiewerke.txt)) – Petroleum ins Rohr oben, Festbrennstoff aufs untere Band. Lohnt, wenn Petroleum übrig ist (sonst aus Leichtöl).
+- **Batterien (6 Chemiewerke)** ([einzeln](06-Oel/11-batterien-6-chemiewerke.txt)) – Schwefelsäure oben links, Eisen + Kupfer aufs unterste Band, Batterien darüber.
+- **Festbrennstoff aus Leichtöl (4 Chemiewerke)** ([einzeln](06-Oel/12-festbrennstoff-aus-leichtoel-4-chemiewerke.txt)) – Leichtöl oben links rein, Festbrennstoff aufs Band unten.
+- **Raketentreibstoff (6)** ([einzeln](06-Oel/13-raketentreibstoff-6.txt)) – Festbrennstoff aufs untere Band, Leichtöl ins Rohr unten. Raketentreibstoff aufs obere Band.
 
 ## Zwischenprodukte
 
-Motoren, Elektromotoren, Leichtbauteile, Roboterrahmen.
+Motoren, Elektromotoren, Leichtbauteile, Roboterrahmen, Steinziegel, Beton, Landfüllung.
 
 Datei: [`07-Zwischenprodukte/buch.txt`](07-Zwischenprodukte/buch.txt)
 
 - **Motoren (10 Montagen)** ([einzeln](07-Zwischenprodukte/01-motoren-10-montagen.txt)) – Eisen aufs obere Band, Stahl auf die linke Spur des 3. Bandes. Zahnräder/Rohre werden selbst gebaut. Motoren ganz unten.
-- **Elektromotoren (8)** ([einzeln](07-Zwischenprodukte/02-elektromotoren-8.txt)) – Unteres Band oben: grüne Schaltkreise + Motoren, Schmiermittel ins Rohr unten. Elektromotoren aufs oberste Band.
-- **Leichtbauteile (10 Montagen)** ([einzeln](07-Zwischenprodukte/03-leichtbauteile-10-montagen.txt)) – Band 1: Kupfer + Stahl, Band 2: Kunststoff.
-- **Roboterrahmen (8 Montagen)** ([einzeln](07-Zwischenprodukte/04-roboterrahmen-8-montagen.txt)) – Band 1: Elektromotoren + Batterien, Band 2: Stahl + grüne Schaltkreise.
+- **Steinziegel (8 Steinöfen)** ([einzeln](07-Zwischenprodukte/02-steinziegel-8-steinoefen.txt)) – Mittelband: Kohle + Stein, Ziegel kommen auf die Außenbänder. Für Mauern, Beton und Vulcanus-Beton.
+- **Beton (4 Montagen)** ([einzeln](07-Zwischenprodukte/03-beton-4-montagen.txt)) – Steinziegel + Eisenerz aufs untere Band, Wasser ins Rohr. Beton aufs obere Band (schnelleres Laufen, Bodenbelag).
+- **Landfüllung (4 Montagen)** ([einzeln](07-Zwischenprodukte/04-landfuellung-4-montagen.txt)) – Band 1: Stein (50 je Landfüllung). Landfüllung aufs dritte Band – zum Zuschütten von Wasser (Nauvis, Gleba).
+- **Elektromotoren (8)** ([einzeln](07-Zwischenprodukte/05-elektromotoren-8.txt)) – Unteres Band oben: grüne Schaltkreise + Motoren, Schmiermittel ins Rohr unten. Elektromotoren aufs oberste Band.
+- **Leichtbauteile (10 Montagen)** ([einzeln](07-Zwischenprodukte/06-leichtbauteile-10-montagen.txt)) – Band 1: Kupfer + Stahl, Band 2: Kunststoff.
+- **Roboterrahmen (8 Montagen)** ([einzeln](07-Zwischenprodukte/07-roboterrahmen-8-montagen.txt)) – Band 1: Elektromotoren + Batterien, Band 2: Stahl + grüne Schaltkreise.
 
 ## Logistik
 
@@ -128,7 +136,7 @@ Datei: [`08-Logistik/buch.txt`](08-Logistik/buch.txt)
 
 ## Militär und Verteidigung
 
-Verteidigungslinie, Artillerie, Munition, Granaten, Mauern.
+Verteidigungslinie, Artillerie, Mauern und alle Munition: Sprengstoff, Magazine, Raketen, Kanonen-, Artillerie- und Railgun-Munition, Kapseln, Granaten.
 
 Datei: [`09-Militaer/buch.txt`](09-Militaer/buch.txt)
 
@@ -137,6 +145,20 @@ Datei: [`09-Militaer/buch.txt`](09-Militaer/buch.txt)
 - **Munition: Magazine + panzerbrechend** ([einzeln](09-Militaer/03-munition-magazine-panzerbrechend.txt)) – Eisen aufs obere Band, Kupfer auf die linke Spur des 3. Bandes (Magazine kommen auf die rechte), Stahl aufs 4. Band. Panzerbrechende Munition ganz unten.
 - **Granaten (6 Montagen)** ([einzeln](09-Militaer/04-granaten-6-montagen.txt)) – Band 1: Kohle + Eisen. Granaten aufs dritte Band.
 - **Mauern (4 Montagen)** ([einzeln](09-Militaer/05-mauern-4-montagen.txt)) – Steinziegel aufs obere Band, Mauern aufs dritte Band. Zusammen mit Munition und Granaten genau die Zulieferung für die Militär-Wissenschaft.
+- **Munition: Sprengstoff (4 Chemiewerke)** ([einzeln](09-Militaer/06-munition-sprengstoff-4-chemiewerke.txt)) – Kohle + Schwefel aufs untere Band (y 9.5), Wasser ins Rohr oben. Sprengstoff aufs Band darüber. Grundstoff für Raketen, Granaten, Railgun- und Artillerie-Munition.
+- **Munition: Raketen (4 Montagen)** ([einzeln](09-Militaer/07-munition-raketen-4-montagen.txt)) – Band 1: Eisenplatten + Sprengstoff. Raketen aufs dritte Band.
+- **Munition: Explosivraketen (4 Montagen)** ([einzeln](09-Militaer/08-munition-explosivraketen-4-montagen.txt)) – Band 1: Raketen + Sprengstoff. Explosivraketen aufs dritte Band (für Raketentürme gegen große Asteroiden).
+- **Munition: Kanonengranaten (je 3 normal/explosiv)** ([einzeln](09-Militaer/09-munition-kanonengranaten-je-3-normal-explosiv.txt)) – Band 1: Stahl + Kunststoff, Band 2: Sprengstoff. Beide Granaten gemischt aufs dritte Band (für den Panzer).
+- **Munition: Schrotpatronen (2 + 2 panzerbrechend)** ([einzeln](09-Militaer/10-munition-schrotpatronen-2-2-panzerbrechend.txt)) – Band 1: Eisen + Kupfer -> Schrotpatronen aufs dritte Band; zweite Reihe macht daraus mit Kupfer + Stahl (Band 4) panzerbrechende.
+- **Munition: Flammenwerfer-Munition (2 Chemiewerke)** ([einzeln](09-Militaer/11-munition-flammenwerfer-munition-2-chemiewerke.txt)) – Stahl aufs untere Band, Rohöl ins Rohr oben. Munition aufs Band darüber.
+- **Munition: Gift- und Bremskapseln (je 2)** ([einzeln](09-Militaer/12-munition-gift-und-bremskapseln-je-2.txt)) – Band 1: Kohle + Stahl, Band 2: grüne Schaltkreise. Kapseln aufs dritte Band.
+- **Munition: Kampfroboter-Kapseln (Verteidiger -> Ablenker)** ([einzeln](09-Militaer/13-munition-kampfroboter-kapseln-verteidiger-ablenker.txt)) – Band 1: Zahnräder + grüne Schaltkreise, Band 2: Panzerbrechende -> Verteidiger aufs dritte Band; zweite Reihe macht mit roten Schaltkreisen (Band 4) Ablenker.
+- **Munition: Zerstörer-Kapseln (2 Montagen)** ([einzeln](09-Militaer/14-munition-zerstoerer-kapseln-2-montagen.txt)) – Band 1: Stahl + Prozessoren, Band 2: Ablenker-Kapseln (aus der Kampfroboter-Linie). Zerstörer aufs dritte Band.
+- **Munition: Splittergranaten (2 Montagen)** ([einzeln](09-Militaer/15-munition-splittergranaten-2-montagen.txt)) – Band 1: Stahl + Sprengstoff, Band 2: Granaten. Splittergranaten aufs dritte Band.
+- **Munition: Uran-Magazine (4 Montagen)** ([einzeln](09-Militaer/16-munition-uran-magazine-4-montagen.txt)) – Band 1: Panzerbrechende + U-238. Uran-Magazine aufs dritte Band – die stärkste Geschützturm-Munition.
+- **Munition: Uran-Kanonengranaten (je 2)** ([einzeln](09-Militaer/17-munition-uran-kanonengranaten-je-2.txt)) – Band 1: Kanonengranaten + U-238, Band 2: explosive Kanonengranaten. Beide Uran-Granaten aufs dritte Band.
+- **Munition: Railgun-Munition (6 Montagen)** ([einzeln](09-Militaer/18-munition-railgun-munition-6-montagen.txt)) – Band 1: Stahl + Kupferkabel, Band 2: Sprengstoff. Railgun-Munition aufs dritte Band (25 s je Stück – für das Promethium-Schiff per Rakete hochschicken).
+- **Munition: Artilleriegranaten (4 Montagen)** ([einzeln](09-Militaer/19-munition-artilleriegranaten-4-montagen.txt)) – Band 1: Sprengstoff + Wolframplatten (Vulcanus), Band 2: Kalzit + Radare. Granaten aufs dritte Band, per Zug zur Artillerie.
 
 ## Module, Qualität, Raketensilo
 
@@ -192,6 +214,9 @@ Datei: [`12-Vulcanus/buch.txt`](12-Vulcanus/buch.txt)
 - **Vulcanus: Lava -> geschmolzenes Kupfer (4 Gießereien)** ([einzeln](12-Vulcanus/09-vulcanus-lava-geschmolzenes-kupfer-4-giessereien.txt)) – Wie Eisen, nur Kupfer.
 - **Vulcanus: Wolframplatten (4 Gießereien)** ([einzeln](12-Vulcanus/10-vulcanus-wolframplatten-4-giessereien.txt)) – Wolframerz aufs untere Band, geschmolzenes Eisen ins Rohr unten. Platten aufs obere Band.
 - **Vulcanus: Wolframkarbid (6)** ([einzeln](12-Vulcanus/11-vulcanus-wolframkarbid-6.txt)) – Kohlenstoff + Wolframerz aufs untere Band, Schwefelsäure ins Rohr. Karbid aufs obere Band.
+- **Vulcanus: Zahnräder gießen (2 Gießereien)** ([einzeln](12-Vulcanus/12-vulcanus-zahnraeder-giessen-2-giessereien.txt)) – Flüssiges Eisen ins Rohr unten, Zahnräder aufs obere Band. Spart Eisenplatten und Montagen.
+- **Vulcanus: Eisenstangen gießen (2 Gießereien)** ([einzeln](12-Vulcanus/13-vulcanus-eisenstangen-giessen-2-giessereien.txt)) – Flüssiges Eisen ins Rohr unten, Eisenstangen aufs obere Band.
+- **Vulcanus: Kupferkabel gießen (2 Gießereien)** ([einzeln](12-Vulcanus/14-vulcanus-kupferkabel-giessen-2-giessereien.txt)) – Flüssiges Kupfer ins Rohr unten, Kupferkabel aufs obere Band.
 
 ## Fulgora
 
@@ -206,6 +231,7 @@ Datei: [`13-Fulgora/buch.txt`](13-Fulgora/buch.txt)
 - **Fulgora: Blitzsammler-Feld** ([einzeln](13-Fulgora/05-fulgora-blitzsammler-feld.txt)) – 4 Blitzsammler um ein Umspannwerk, 16 Akkus puffern die Blitzenergie zwischen den Stürmen. Mehrere Felder lückenlos nebeneinander setzen.
 - **Fulgora: Elektrolyt (4 E-Magnet-Anlagen)** ([einzeln](13-Fulgora/06-fulgora-elektrolyt-4-e-magnet-anlagen.txt)) – Stein aufs Band, Holmiumlösung ins obere Rohr, Schweröl ins Rohr unten. Elektrolyt kommt aus dem untersten Rohr (Unterflur unter dem Schweröl durch).
 - **Fulgora: Holmiumlösung (2 Chemiewerke)** ([einzeln](13-Fulgora/07-fulgora-holmiumloesung-2-chemiewerke.txt)) – Band: Stein + Holmiumerz, Wasser oben. Lösung unten raus.
+- **Fulgora: Tesla-Munition (2 E-Magnet-Anlagen)** ([einzeln](13-Fulgora/08-fulgora-tesla-munition-2-e-magnet-anlagen.txt)) – Band oben: Kunststoff + Superkondensatoren, Elektrolyt in die Leitung unten. Munition aufs untere Band (für Tesla-Türme und -Gewehr).
 
 ## Gleba
 
@@ -220,6 +246,12 @@ Datei: [`14-Gleba/buch.txt`](14-Gleba/buch.txt)
 - **Gleba: Bioflux (8 Biokammern)** ([einzeln](14-Gleba/05-gleba-bioflux-8-biokammern.txt)) – Band 1: Yumako-Brei + Gelee, Band 2: Nährstoffe (Brennstoff der Biokammern). Bioflux unten.
 - **Gleba: Nährstoffe aus Fäulnis (4 Biokammern)** ([einzeln](14-Gleba/06-gleba-naehrstoffe-aus-faeulnis-4-biokammern.txt)) – Fäulnis-Verwertung: alle Fäulnis (aus Filter-Greifarmen an den Obst-Bändern) aufs Band 1, Band 2 etwas Nährstoffe zum Anfahren. Nährstoffe kommen unten raus und halten die Biokammern am Laufen.
 - **Gleba: Nährstoffe aus Bioflux (4 Biokammern)** ([einzeln](14-Gleba/07-gleba-naehrstoffe-aus-bioflux-4-biokammern.txt)) – Band 1: Bioflux, Band 2: etwas Nährstoffe zum Anfahren. Nährstoffe unten.
+- **Gleba: Eisenbakterien-Zucht (4 Biokammern)** ([einzeln](14-Gleba/08-gleba-eisenbakterien-zucht-4-biokammern.txt)) – Band 1: Eisenbakterien + Bioflux, Band 2: Nährstoffe. Aus 1 werden 4 – einen Teil zurück aufs Band 1, der Rest verdirbt zu Eisenerz (direkt in Öfen). Die ersten Bakterien aus Gelee in der Biokammer.
+- **Gleba: Kupferbakterien-Zucht (4 Biokammern)** ([einzeln](14-Gleba/09-gleba-kupferbakterien-zucht-4-biokammern.txt)) – Wie Eisenbakterien: Band 1 Kupferbakterien + Bioflux, Band 2 Nährstoffe. Verderben zu Kupfererz. Die ersten aus Yumako-Brei.
+- **Gleba: Bioplastik (4 Biokammern)** ([einzeln](14-Gleba/10-gleba-bioplastik-4-biokammern.txt)) – Band 1: Bioflux + Yumako-Brei, Band 2: Nährstoffe. Kunststoff aufs dritte Band.
+- **Gleba: Bioschwefel (4 Biokammern)** ([einzeln](14-Gleba/11-gleba-bioschwefel-4-biokammern.txt)) – Band 1: Fäulnis + Bioflux, Band 2: Nährstoffe. Schwefel aufs dritte Band.
+- **Gleba: Nährstoffe aus Yumako-Brei (4 Biokammern)** ([einzeln](14-Gleba/12-gleba-naehrstoffe-aus-yumako-brei-4-biokammern.txt)) – Band 1: Yumako-Brei, Band 2: etwas Nährstoffe zum Anfahren. Nährstoffe unten – schnellster Weg zu Nährstoffen am Anfang.
+- **Gleba: Kohlenstoff aus Fäulnis (4 Biokammern)** ([einzeln](14-Gleba/13-gleba-kohlenstoff-aus-faeulnis-4-biokammern.txt)) – Band 1: Fäulnis, Band 2: Nährstoffe. Kohlenstoff aufs dritte Band (für Kohlenstofffaser).
 
 ## Aquilo
 

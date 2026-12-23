@@ -106,7 +106,7 @@ def main():
     if "--test" in sys.argv:
         p = sys.argv[sys.argv.index("--test") + 1]
         only = os.environ.get("ONLY")
-        if only: tests = [t for t in tests if only.lower() in t["name"].lower()]
+        if only: tests = [t for t in tests if any(o.lower() in t["name"].lower() for o in only.split("|"))]   # ONLY="a|b"
         open(os.path.join(p, "tests.lua"), "w").write("return " + lua(tests) + "\n")
         print(f"{len(tests)} Tests geschrieben")
 
