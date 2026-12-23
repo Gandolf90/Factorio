@@ -70,7 +70,7 @@ def assembly(label, stages, A=("", ""), B=("", ""), C=("", ""), D=("", ""), mach
 
 
 def fluid_assembly(label, recipe, n, items=("", ""), fluid="", machine="assembling-machine-3", belt="fast-transport-belt",
-                   desc="", icons=None, product=None):
+                   desc="", icons=None, product=None, planet=None):
     """3x3-Montage mit Flüssigkeit: Ausgabeband y .5, Eingangsband y 1.5, Flüssigkeitsrohr unten (y 6.5)."""
     b = BP(label, desc, icons=icons or [machine, product or recipe])
     L = 3 * n + 1
@@ -87,7 +87,7 @@ def fluid_assembly(label, recipe, n, items=("", ""), fluid="", machine="assembli
     b.autowire()
     _feed(b, "belt", 0.5, 1.5, items[0], items[1])
     _feed(b, "fluid", 0.5, 6.5, fluid)
-    b.sim.update(power=True, sim="craft")
+    b.sim.update(power=True, sim="craft", planet=planet)
     return b
 
 
@@ -123,7 +123,7 @@ def chem_two_fluids(label, recipe, n, fluid_a, fluid_b, out_fluid=None, out_item
     return b
 
 
-def chem_items_fluid(label, recipe, n, fluid, items=("", ""), out_fluid=None, out_item=None, belt="fast-transport-belt", desc=""):
+def chem_items_fluid(label, recipe, n, fluid, items=("", ""), out_fluid=None, out_item=None, belt="fast-transport-belt", planet=None, desc=""):
     """Eine Flüssigkeit + Gegenstände. Mit Flüssigkeits-Ausgabe: Rohr oben (y 2.5) mit Stich, Band y .5, Ausgaberohr y 8.5.
     Mit Gegenstand-Ausgabe: Rohr oben durchgehend (y 3.5), unten Ausgabeband y 8.5 + Eingangsband y 9.5."""
     b = BP(label, desc, icons=["chemical-plant", out_item or out_fluid or recipe])
@@ -160,7 +160,7 @@ def chem_items_fluid(label, recipe, n, fluid, items=("", ""), out_fluid=None, ou
         _feed(b, "fluid", -0.5, 3.5, fluid)
         _feed(b, "belt", 0.5, 9.5, items[0], items[1])
     b.autowire()
-    b.sim.update(power=True, sim="craft", out_fluid=out_fluid)
+    b.sim.update(power=True, sim="craft", out_fluid=out_fluid, planet=planet)
     return b
 
 

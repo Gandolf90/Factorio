@@ -117,12 +117,15 @@ local function setup(i, t)
   local off = offset_of(t, ghosts)
   if not off then out(t.name, "FEHLER kein Anker gebaut, Geister:", #ghosts) r.ok=false return end
   -- Vorbereitungen, die vor dem Bauen nötig sind (Wasser, Erz) -> neu bauen
-  if t.pre_tiles or t.ore then
+  if t.pre_tiles or t.ore or t.res_points then
     for _,g in pairs(ghosts) do if g.valid then g.destroy() end end
     if t.pre_tiles then
       local tl = {}
       for _,p in pairs(t.pre_tiles) do tl[#tl+1] = {name=p[3], position={p[1]+off.x, p[2]+off.y}} end
       s.set_tiles(tl)
+    end
+    for _,p in pairs(t.res_points or {}) do
+      s.create_entity{name=p[3], position={p[1]+off.x, p[2]+off.y}, amount=3000000}
     end
     if t.ore then
       local a = t.ore
@@ -356,11 +359,22 @@ local function report(i, r)
       done = done + m.products_finished
       if m.products_finished == 0 then
         local rc = m.get_recipe() and m.get_recipe().name or "?"
+        local st = m.status; for k,v in pairs(defines.entity_status) do if v == st then st = k end end
+        rc = rc .. "/" .. tostring(st)
         idle[rc] = (idle[rc] or 0) + 1
       end
     end
     out(t.name, "Fertigung: Maschinen", total, "Produkte", done)
     for rc,c in pairs(idle) do out(t.name, "FEHLER untätig:", rc, c) r.ok = false end
+    if next(idle) then
+      local ins = {}
+      for _,i in pairs(r.s.find_entities_filtered{type="inserter"}) do
+        local st = i.status; for k,v in pairs(defines.entity_status) do if v == st then st = k end end
+        local key = i.name .. "/" .. tostring(st) .. "@" .. (i.position.y - r.off.y)
+        ins[key] = (ins[key] or 0) + 1
+      end
+      for k,c in pairs(ins) do out(t.name, "  Greifarm", k, c) end
+    end
     if t.out_fluid then
       local amt = 0
       for _,p in pairs(s.find_entities_filtered{type={"pipe","pipe-to-ground"}}) do amt = amt + p.get_fluid_count(t.out_fluid) end
@@ -438,6 +452,28 @@ local function report(i, r)
         if own == 0 or #other > 0 then r.ok = false end
       end
     end
+  elseif t.sim == "pump" then
+    local amt, idle = 0, 0
+    for _,p in pairs(s.find_entities_filtered{type="pipe"}) do amt = amt + p.get_fluid_count(t.product) end
+    for _,d in pairs(s.find_entities_filtered{type="mining-drill"}) do
+      if d.status ~= defines.entity_status.working and d.status ~= defines.entity_status.waiting_for_space_in_destination then idle = idle + 1 end
+    end
+    out(t.name, "Pumpen:", t.product, "in Leitung", math.floor(amt), "Pumpen nicht aktiv", idle)
+    if amt < 1 or idle > 0 then r.ok = false end
+  elseif t.sim == "heat" then
+    local tmin = 1e9
+    for _,h in pairs(s.find_entities_filtered{type="heat-pipe"}) do tmin = math.min(tmin, h.temperature) end
+    out(t.name, "Heizung: kälteste Wärmeleitung °C", math.floor(tmin))
+    if tmin < 100 then r.ok = false end
+  elseif t.sim == "farm" then
+    local plants = s.count_entities_filtered{type="plant"}
+    for _,tw in pairs(s.find_entities_filtered{type="agricultural-tower"}) do
+      local st = tw.status; for k,v in pairs(defines.entity_status) do if v == st then st = k end end
+      out(t.name, "  Turm", tw.position.x - r.off.x, st, tw.get_item_count())
+    end
+    out(t.name, "  Boden", s.get_tile(r.off.x + 4, r.off.y - 6).name)
+    out(t.name, "Landwirtschaft: gepflanzt", plants)
+    if plants == 0 then r.ok = false end
   elseif t.sim == "silo" then
     local parts = 0
     for _,si in pairs(s.find_entities_filtered{type="rocket-silo"}) do parts = parts + si.rocket_parts + si.products_finished end
@@ -496,6 +532,9 @@ local function report(i, r)
       end
     end
     out(t.name, "Statistik:", table.concat(st, " "))
+    for _,it in pairs(t.expect_made or {}) do
+      if not ps.input_counts[it] then out(t.name, "FEHLER nicht hergestellt:", it) r.ok = false end
+    end
     out(t.name, "Hub-Inhalt:", table.concat(all, " "), "paused", tostring(r.platform.paused))
     for _,it in pairs(t.expect or {}) do
       local c = inv.get_item_count(it)
@@ -515,8 +554,15 @@ local function report(i, r)
       out(t.name, "Triebwerk", serpent.line(th.position), "Treibstoff", math.floor(a), "Oxidator", math.floor(b))
       if a < 1 or b < 1 then r.ok = false end
     end
+    local armed, empty = 0, {}
     for _,tu in pairs(s.find_entities_filtered{type="ammo-turret"}) do
-      if tu.get_item_count() == 0 then out(t.name, "FEHLER Turm ohne Munition", serpent.line(tu.position)) r.ok=false end
+      if tu.get_item_count() == 0 then empty[#empty+1] = serpent.line(tu.position) else armed = armed + 1 end
+    end
+    if t.turrets_min then
+      out(t.name, "Türme mit Munition", armed, "von", armed + #empty)
+      if armed < t.turrets_min then r.ok = false end
+    else
+      for _,p in pairs(empty) do out(t.name, "FEHLER Turm ohne Munition", p) r.ok=false end
     end
   end
   if r.drives then

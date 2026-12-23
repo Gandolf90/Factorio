@@ -344,3 +344,224 @@ def bus_tap(label, k=1, priority=False, belt="fast-transport-belt", ug="fast-und
     b.sim = dict(sim="belts", feeds=[["belt", j + 0.5, -0.5, items[j], items[j]] for j in range(4)],
                  expect_belts=[[j + 0.5, -H + 0.5, items[j]] for j in range(4)] + [[7.5, -4.5, items[k]]])
     return b
+
+
+# ------------------------------------------------------------------ Late-Raumschiffe
+from designs import _platform_power
+
+
+def _ship_south(b):
+    """Treibstoff/Oxidator-Chemie + 2 Triebwerke südlich des Hubs (wie Transportschiff)."""
+    P, G = "pipe", "pipe-to-ground"
+    b.add("chemical-plant", -2.5, 6.5, E, recipe="thruster-fuel"); b.add("inserter", -2.5, 4.5, N)
+    b.add("chemical-plant", 2.5, 6.5, W, recipe="thruster-oxidizer"); b.add("inserter", 2.5, 4.5, N)
+    b.add(G, -0.5, 4.5, S)
+    for y in (5.5, 6.5, 7.5):
+        b.add(P, -0.5, y); b.add(P, 0.5, y)
+    for y in range(5, 11):
+        b.add(P, -4.5, y + 0.5)
+    for x in (-5.5, -3.5, -2.5, -1.5, -0.5, 0.5, 1.5):
+        b.add(P, x, 10.5)
+    for y in (11.5, 12.5, 13.5):
+        b.add(P, -5.5, y); b.add(P, 1.5, y)
+    for y in range(5, 13):
+        b.add(P, 4.5, y + 0.5)
+    b.add(P, -0.5, 12.5); b.add(P, -0.5, 13.5)
+    b.add(G, 0.5, 12.5, W); b.add(G, 2.5, 12.5, E)
+    for x in (3.5, 5.5, 6.5):
+        b.add(P, x, 12.5)
+    b.add(P, 6.5, 13.5)
+    b.add("thruster", -3, 15.5, N); b.add("thruster", 4, 15.5, N)
+
+
+def ammo_ship(label, desc=""):
+    """Schiff mit eigener Munitionsfertigung: fortgeschrittene Metall-Verarbeitung (Eisen + Kupfer), Elektroöfen für
+    Eisen/Kupfer/Stahl, Montagen für Magazine und Panzerbrechende. Frachtbucht-Flügel im Osten = mehr Platz am Hub."""
+    b = BP(label, desc, icons=["piercing-rounds-magazine", "space-platform-hub", "gun-turret"])
+    b.add("space-platform-hub", 0, 0)
+    # Norden: Brecher, Eisschmelze (Wasser unter dem Hub nach Süden)
+    b.add("crusher", -3, -6.5, N, recipe="advanced-metallic-asteroid-crushing")
+    b.add("inserter", -3.5, -4.5, S); b.add("inserter", -2.5, -4.5, N)
+    b.add("medium-electric-pole", -1.5, -4.5)
+    b.add("chemical-plant", 0.5, -6.5, N, recipe="ice-melting"); b.add("inserter", 0.5, -4.5, S)
+    b.add("pipe-to-ground", -0.5, -4.5, N)
+    b.add("crusher", 3, -6.5, N, recipe="carbonic-asteroid-crushing")
+    b.add("inserter", 2.5, -4.5, S); b.add("inserter", 3.5, -4.5, N)
+    # Westen: Sammler, Oxid-Brecher (quer)
+    b.add("asteroid-collector", -6.5, -2.5, W); b.add("inserter", -4.5, -2.5, W)
+    b.add("crusher", -6.5, 2, E, recipe="oxide-asteroid-crushing")
+    b.add("inserter", -4.5, 1.5, E); b.add("inserter", -4.5, 2.5, W)
+
+    def filt(*names):
+        return dict(use_filters=True, filters=[{"index": i + 1, "name": n} for i, n in enumerate(names)])
+    # Osten: Munitionskette (Greifarme können nur aus dem Hub nehmen, nicht aus Frachtbuchten)
+    b.add("electric-furnace", 6.5, -2.5)                                              # Eisen
+    b.add("fast-inserter", 4.5, -3.5, W, **filt("iron-ore")); b.add("fast-inserter", 4.5, -2.5, E)
+    b.add("electric-furnace", 6.5, 0.5)                                               # Kupfer
+    b.add("fast-inserter", 4.5, -0.5, W, **filt("copper-ore"))
+    b.add("assembling-machine-2", 6.5, 3.5, recipe="firearm-magazine")                # Magazine aus Hub-Eisen
+    b.add("fast-inserter", 4.5, 2.5, W)
+    b.add("electric-furnace", 10.5, -2.5)                                             # Stahl aus dem Eisen-Ofen
+    b.add("fast-inserter", 8.5, -2.5, W)
+    b.add("assembling-machine-2", 10.5, 1.5, recipe="piercing-rounds-magazine")
+    b.add("fast-inserter", 10.5, -0.5, N)                                             # Stahl -> Montage
+    b.add("fast-inserter", 8.5, 0.5, W)                                               # Kupfer -> Montage
+    b.add("fast-inserter", 8.5, 2.5, W)                                               # Magazine -> Montage
+    b.add("fast-inserter", 10.5, 3.5, N)                                              # Panzerbrechende -> Turmband
+    for x in (10.5, 11.5, 12.5):
+        b.add("transport-belt", x, 4.5, E)
+    b.add("medium-electric-pole", 4.5, 1.5); b.add("medium-electric-pole", 8.5, -1.5); b.add("medium-electric-pole", 12.5, -0.5)
+    XC = 13.5
+    for y in range(4, -16, -1):
+        b.add("transport-belt", XC, y + 0.5, N)
+    b.add("transport-belt", XC, -15.5, W)
+    for x in range(int(XC) - 1, -13, -1):
+        b.add("transport-belt", x + 0.5, -15.5, W)
+    for tx in (-10, -6, -2, 2, 6, 10):
+        b.add("gun-turret", tx, -18); b.add("inserter", tx - 0.5, -16.5, S)
+    for px in (-8.5, -0.5, 8.5):
+        b.add("medium-electric-pole", px, -16.5)
+    _ship_south(b)
+    for px, py in ((-4.5, -4.5), (4.5, -4.5), (-4.5, 4.5), (4.5, 4.5)):
+        b.add("medium-electric-pole", px, py)
+    xs = [-12.5, -9.5, -6.5, -3.5, -0.5, 2.5, 5.5, 8.5, 11.5]
+    _platform_power(b, xs, (-9.5, -13.5), (-7.5, -0.5, 6.5), -11.5)
+    for side_xs, px in (((-7.5, -10.5, -13.5), -10.5), ((8.5, 11.5, 14.5), 11.5)):
+        _platform_power(b, side_xs, (6.5, 10.5), (px,), 8.5)
+        _platform_power(b, side_xs, (13.5, 17.5), (px,), 15.5)
+    b.fill_tiles("space-platform-foundation")
+    b.autowire()
+    b.sim = dict(platform=True, sim="hub", turrets_min=1, expect=[], expect_made=["copper-plate", "steel-plate", "firearm-magazine", "piercing-rounds-magazine"],
+                 hub_items=[("metallic-asteroid-chunk", 30), ("carbonic-asteroid-chunk", 15), ("oxide-asteroid-chunk", 15)])
+    return b
+
+
+# ------------------------------------------------------------------ Planeten
+from designs2 import _belt, _feed, MP, em_science
+
+
+def pumpjack_field(label, n, resource="crude-oil", planet=None, desc=""):
+    """Pumpjacks in einer Reihe, Sammelleitung oben (fließt nach Westen raus), Mittelmasten unten."""
+    b = BP(label, desc, icons=["pumpjack", resource if resource != "sulfuric-acid-geyser" else "sulfuric-acid"])
+    pts = []
+    for k in range(n):
+        cx = 3 * k + 1.5
+        b.add("pumpjack", cx, 1.5, N)          # Ausgang oben rechts
+        pts.append([cx, 1.5, resource])
+    for x in range(-1, 3 * n):
+        b.add("pipe", x + 0.5, -0.5)
+    for k in range(0, 3 * n, 6):
+        b.add(MP, k + 2.5, 3.5)
+    b.autowire()
+    product = {"crude-oil": "crude-oil", "sulfuric-acid-geyser": "sulfuric-acid", "lithium-brine": "lithium-brine", "fluorine-vent": "fluorine"}[resource]
+    b.sim = dict(power=True, sim="pump", product=product, res_points=pts, planet=planet)
+    return b
+
+
+def scrap_recycling(label, n, desc=""):
+    """Fulgora: Recycler nebeneinander, Schrott-Band unten (fließt nach Osten), Recycler legen das Ergebnis oben aufs Band."""
+    b = BP(label, desc, icons=["recycler", "scrap"])
+    L = 2 * n
+    _belt(b, -2.5, 0, L, "turbo-transport-belt")     # Ausgabe (gemischt -> sortieren)
+    _belt(b, 3.5, 0, L, "turbo-transport-belt")      # Schrott
+    for k in range(n):
+        cx = 2 * k + 1
+        b.add("recycler", cx, 0, N)
+        b.add("fast-inserter", cx - 0.5, 2.5, S)
+        if k % 3 == 0:
+            b.add(MP, cx + 0.5, 2.5)
+    b.autowire()
+    _feed(b, "belt", 0.5, 3.5, "scrap", "scrap")
+    b.sim.update(power=True, sim="craft", planet="fulgora")
+    return b
+
+
+def em_row(label, recipe, n, A=("", ""), B=("", ""), fluid="", planet="fulgora", desc=""):
+    """E-Magnet-Anlagen: Band A (y .5) und B (y 1.5) rein, Flüssigkeit unten (y 9.5), Ausgabe aufs Band y 10.5."""
+    b = BP(label, desc, icons=["electromagnetic-plant", recipe])
+    L = 6 * n
+    _belt(b, 0.5, 0, L, "turbo-transport-belt"); _belt(b, 1.5, 0, L, "turbo-transport-belt")
+    _belt(b, 10.5, 0, L, "turbo-transport-belt")
+    for x in range(0, L):
+        b.add("pipe", x + 0.5, 9.5)
+    for k in range(n):
+        cx = 6 * k + 3
+        b.add("electromagnetic-plant", cx, 6, N, recipe=recipe)
+        b.add("long-handed-inserter", cx - 1.5, 3.5, N)      # B -> Anlage
+        b.add("long-handed-inserter", cx - 0.5, 2.5, N)      # A -> Anlage
+        b.add(MP, cx + 1.5, 3.5)
+        for y in (6.5, 7.5, 8.5):
+            b.add("pipe", cx - 2.5, y)
+        b.add("long-handed-inserter", cx - 0.5, 8.5, N)      # Anlage -> Band unten
+        b.add(MP, cx + 1.5, 8.5)
+    b.autowire()
+    _feed(b, "belt", 0.5, 0.5, A[0], A[1]); _feed(b, "belt", 0.5, 1.5, B[0], B[1])
+    if fluid:
+        _feed(b, "fluid", 0.5, 9.5, fluid)
+    b.sim.update(power=True, sim="craft", planet=planet)
+    return b
+
+
+def agri_towers(label, n, seed="yumako-seed", desc=""):
+    """Gleba: Landwirtschaftstürme in einer Reihe (Abstand 9), Saatgut-Band unten (y 2.5), Ernte aufs Band y 1.5.
+    Nördlich davon muss Gleba-Boden frei bleiben."""
+    b = BP(label, desc, icons=["agricultural-tower", seed])
+    L = 9 * n
+    _belt(b, 1.5, 0, L, "turbo-transport-belt"); _belt(b, 2.5, 0, L, "turbo-transport-belt")
+    for k in range(n):
+        cx = 9 * k + 4.5
+        b.add("agricultural-tower", cx, -1.5)
+        b.add("long-handed-inserter", cx - 1, 0.5, S)        # Saatgut (y 2.5) -> Turm
+        b.add("fast-inserter", cx + 1, 0.5, N)               # Ernte -> Band y 1.5
+        b.add(MP, cx, 0.5)
+    b.autowire()
+    soil = [(x + 0.5, y + 0.5, "natural-yumako-soil") for x in range(-6, L + 6) for y in range(-16, -3)]
+    _feed(b, "belt", 0.5, 2.5, seed, seed)
+    b.sim.update(power=True, sim="farm", planet="gleba", pre_tiles=soil)
+    return b
+
+
+def heating_cross(label, arm=10, desc=""):
+    """Aquilo: Heizturm mit Wärmeleitungen in alle vier Richtungen, Brennstoff per Brenner-Greifarm (braucht keinen Strom)."""
+    b = BP(label, desc, icons=["heating-tower", "heat-pipe"])
+    b.add("heating-tower", 1.5, 1.5)
+    for k in range(arm):
+        b.add("heat-pipe", 1.5, -0.5 - k); b.add("heat-pipe", 1.5, 3.5 + k)
+        b.add("heat-pipe", -0.5 - k, 1.5); b.add("heat-pipe", 3.5 + k, 1.5)
+    b.add("burner-inserter", 0.5, -0.5, N)
+    b.add("transport-belt", -0.5, -1.5, E); b.add("transport-belt", 0.5, -1.5, E)
+    _feed(b, "belt", -0.5, -1.5, "solid-fuel", "solid-fuel")
+    b.sim.update(sim="heat", planet="aquilo")
+    return b
+
+
+def ammonia_separation(label, n, desc=""):
+    """Aquilo: Ammoniaklösung (Offshore-Pumpe) oben rein, Ammoniak unten raus, Eis per Greifarm aufs Band oben."""
+    b = BP(label, desc, icons=["chemical-plant", "ammonia"])
+    L = 3 * n + 1
+    _belt(b, 1.5, 0, L, "turbo-transport-belt")
+    for x in range(-1, L):
+        b.add("pipe", x + 0.5, 2.5); b.add("pipe", x + 0.5, 8.5)
+    for k in range(n):
+        cx = 3 * k + 1.5
+        b.add("chemical-plant", cx, 5.5, N, recipe="ammoniacal-solution-separation")
+        b.add("pipe", cx - 1, 3.5); b.add("pipe", cx - 1, 7.5)
+        b.add("long-handed-inserter", cx, 3.5, S)            # Eis -> Band
+        if k % 2 == 0:
+            b.add(MP, cx + 1, 3.5)
+    b.autowire()
+    _feed(b, "fluid", -0.5, 2.5, "ammoniacal-solution")
+    b.sim.update(power=True, sim="craft", out_fluid="ammonia", planet="aquilo")
+    return b
+
+
+def cryo_row(label, recipe, n, items=("", ""), fluid="", desc=""):
+    """Kryo-Anlagen wie bei der Kryo-Wissenschaft, mit beliebigem Rezept (2 Gegenstände + 1 Flüssigkeit)."""
+    import designs2
+    b = designs2.cryo_science(label, n, desc)
+    for e in b.ents:
+        if e["name"] == "cryogenic-plant":
+            e["recipe"] = recipe
+    b.icons = ["cryogenic-plant", recipe]
+    b.sim["feeds"] = [["belt", 0.5, 1.5, items[0], items[1]], ["fluid", -0.5, 8.5, fluid]]
+    return b
