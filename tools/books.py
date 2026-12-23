@@ -1,8 +1,13 @@
 """Inhalt der drei Bücher."""
 from designs import *
 from designs2 import *
+from designs3 import *
 
 D_TRACK = "Rechtsverkehr: Ostgleis nach Norden, Westgleis nach Süden (Abstand 4 Felder). Passt an alle Bahnhöfe und Kurven dieses Buchs."
+D_JUNC = ("Für das Doppelgleis dieses Buchs (Rechtsverkehr, Abstand 4). Kettensignale an den Einfahrten, Signale an den Ausfahrten: "
+          "Züge fahren nur in die Kreuzung, wenn sie sie auch wieder verlassen können.")
+D_THRU = ("Durchgangsbahnhof im Ostgleis des Doppelgleises: Ausweichgleis mit Haltestelle rechts, durchfahrende Züge bleiben auf dem Hauptgleis. "
+          "Zug fährt nach Norden weiter, kein Wenden nötig. Zuglimit 1. ")
 D_STATION = ("Endbahnhof mit Wendeschleife am Ende des Doppelgleises: Zug kommt auf dem Ostgleis, wendet in der Schleife "
              "und hält auf dem Westgleis. Zuglimit 1. ")
 
@@ -45,10 +50,27 @@ MITTEL = [
                 desc="Ca. 1,0 MW Tag-und-Nacht-Leistung auf Nauvis (Spitze 1,44 MW). Umspannwerk in der Mitte; Blöcke lückenlos nebeneinander setzen, sie verbinden sich selbst. An ein bestehendes Netz: ein Mast/Umspannwerk in Reichweite (18 Felder)."),
     double_track("Doppelgleis gerade 32", 32, desc=D_TRACK),
     double_curve("Doppelgleis Kurve 90°", desc=D_TRACK),
+    junction("Kreuzung 4-Wege", "SWNE", desc=D_JUNC + " Alle Fahrtrichtungen inkl. Links- und Rechtsabbieger."),
+    junction("T-Kreuzung", "SNE", desc=D_JUNC + " Durchgehende Strecke Nord-Süd, Abzweig nach Osten in beide Richtungen. Für Westen drehen/spiegeln."),
+    junction("Abzweig rechts", "SNE", turns="R", desc=D_JUNC + " Nur Rechtsabbieger (von Süden nach Osten, von Osten nach Norden) – ohne Kreuzungen, für Bahnhofsanbindungen."),
+    stacker("Wartebereich 4 Züge (Stacker)", 4, desc="Vor einen Bahnhof setzen (Ostgleis kommt von unten). Vier Spuren für je einen 1-4-Zug, Kettensignal an der Einfahrt. "
+            "Für mehr Spuren zwei Blaupausen hintereinander oder Zuglimit am Bahnhof erhöhen."),
+    through_station("Durchgangsbahnhof 1-4 Laden", 4, loading=True, name="Durchgang Laden",
+                    desc=D_THRU + "Band (rechts, fließt nach Süden) -> Stahlkisten -> Waggons."),
+    through_station("Durchgangsbahnhof 1-4 Entladen", 4, loading=False, name="Durchgang Entladen",
+                    desc=D_THRU + "Waggons -> Stahlkisten -> Band (rechts, fließt nach Norden)."),
+    through_station("Flüssigkeitsbahnhof 1-4 Laden (Öl)", 4, loading=True, fluid=True, name="Öl Laden",
+                    desc=D_THRU + "4 Kesselwagen. Rohöl in die Sammelleitung rechts (oben oder unten anschließen) -> Tanks -> Pumpen -> Waggons."),
+    through_station("Flüssigkeitsbahnhof 1-4 Entladen (Öl)", 4, loading=False, fluid=True, name="Öl Entladen",
+                    desc=D_THRU + "4 Kesselwagen. Pumpen -> Tanks/Sammelleitung rechts, dort zur Raffinerie weiterführen."),
     station("Ladebahnhof 1-4", 4, loading=True, ins="fast-inserter", name="Erz Laden",
             desc=D_STATION + "Band (links, fließt nach Norden) -> Stahlkisten -> Waggons."),
     station("Entladebahnhof 1-4", 4, loading=False, ins="fast-inserter", name="Erz Entladen",
             desc=D_STATION + "Waggons -> Stahlkisten -> Band (links, fließt nach Süden)."),
+    defense_wall("Verteidigungslinie 18 (Geschütz/Laser/Flammen)", 3,
+                 desc="Gegen Norden ausgerichtet, lückenlos nebeneinander setzen. 2 Reihen Mauer, je 6 Felder ein Geschütz-, Laser- und Flammenwerferturm. "
+                      "Munition aufs hintere Band (fließt nach Osten), Leichtöl/Schweröl/Rohöl in die Leitung links, Strom über die Mittelmasten."),
+    artillery_post("Artillerie-Stellung", desc="Artillerieturm mit Kiste (Granaten per Hand/Bots/Zug), Greifarm lädt nach. Reichweite ~7 Chunks, schießt automatisch auf Nester."),
     refinery_block("Ölraffinerie 5 (fortgeschritten)", 5,
                    desc="5 Raffinerien. Unten links rein: Wasser (obere Leitung) und Rohöl (untere). Oben rechts raus: Schweröl, Leichtöl, Petroleum (von unten nach oben)."),
     chem_two_fluids("Cracken Schweröl -> Leichtöl", "heavy-oil-cracking", 2, "water", "heavy-oil", out_fluid="light-oil",
@@ -81,6 +103,18 @@ MITTEL = [
 ]
 
 LATE = [
+    nuclear_2x2("Atomkraftwerk 2x2 (480 MW)", 12,
+                desc="4 Reaktoren (480 MW), 48 Wärmetauscher, 96 Turbinen. Links und rechts außen ans Wasser stellen (4 Offshore-Pumpen). "
+                     "Brennstäbe von Hand oder per Bots einlegen. Achtung: Reaktoren verbrauchen Brennstäbe auch ohne Last – nur nachlegen, wenn Strom gebraucht wird."),
+    assembly("Uranverarbeitung (10 Zentrifugen)", [[("uranium-processing", "B")] * 10], machine="centrifuge", belt="fast-transport-belt",
+             A=("uranium-ore", "uranium-ore"), icons=["centrifuge", "uranium-238"],
+             desc="Uranerz aufs obere Band, U-235 und U-238 kommen gemischt aufs zweite Band (fließt nach Osten). Danach per Filter-Greifarm/Splitter trennen."),
+    assembly("Kovarex-Anreicherung (4 Zentrifugen)", [[("kovarex-enrichment-process", "B")] * 4], machine="centrifuge", belt="fast-transport-belt",
+             A=("uranium-235", "uranium-238"), icons=["centrifuge", "uranium-235"],
+             desc="Band 1: U-235 + U-238 (zum Anfahren 40 U-235 je Zentrifuge). Ergebnis aufs zweite Band. Langsam (60 s je Durchgang), aber jeder Durchgang bringt +1 U-235."),
+    assembly("Uran-Brennstäbe (2 Montagen)", [[("uranium-fuel-cell", "C")] * 2], machine="assembling-machine-3", belt="fast-transport-belt",
+             A=("iron-plate", "uranium-235"), B=("", "uranium-238"), icons=["assembling-machine-3", "uranium-fuel-cell"],
+             desc="Band 1: Eisen + U-235, Band 2: U-238. Brennstäbe aufs dritte Band. Reicht für viele Kraftwerke: ein 2x2 braucht nur 1 Brennstab alle 50 s."),
     electric_smelter("Elektroofen-Schmelze 24 mit Beacons", 12,
                      desc="24 Elektroöfen mit Produktivitätsmodulen, Beacons mit Tempomodulen, Umspannwerke. Mittleres Band = Erz rein (fließt nach Osten), oberes/unteres Band = Platten raus."),
     big_mining_field("Großbergbau 12 große Bohrer", 6,
@@ -108,6 +142,22 @@ LATE = [
              desc="Band 1: Elektromotoren + Batterien, Band 2: Stahl + grüne Schaltkreise."),
     chem_items_fluid("Batterien (6 Chemiewerke)", "battery", 6, "sulfuric-acid", items=("iron-plate", "copper-plate"), out_item="battery",
                      desc="Schwefelsäure oben links, Eisen + Kupfer aufs unterste Band, Batterien darüber."),
+    assembly("Module Stufe 1 (je 2x Tempo/Produktivität/Effizienz)",
+             [[("speed-module", "C")] * 2 + [("productivity-module", "C")] * 2 + [("efficiency-module", "C")] * 2],
+             machine="assembling-machine-3", belt="fast-transport-belt", A=("advanced-circuit", "electronic-circuit"),
+             icons=["speed-module", "productivity-module"],
+             desc="Band 1: rote + grüne Schaltkreise. Module (gemischt) aufs dritte Band. Rezepte einzelner Montagen nach Bedarf umstellen."),
+    assembly("Module Stufe 2 (je 3x Tempo/Produktivität)",
+             [[("speed-module-2", "C")] * 3 + [("productivity-module-2", "C")] * 3],
+             machine="assembling-machine-3", belt="fast-transport-belt", A=("advanced-circuit", "processing-unit"),
+             B=("speed-module", "productivity-module"), icons=["speed-module-2", "productivity-module-2"],
+             desc="Band 1: rote Schaltkreise + Prozessoren, Band 2: Tempo- und Produktivitätsmodule 1. Für Effizienz 2 eine Spur auf Effizienzmodule umstellen."),
+    chem_items_fluid("Festbrennstoff aus Leichtöl (4 Chemiewerke)", "solid-fuel-from-light-oil", 4, "light-oil", out_item="solid-fuel",
+                     desc="Leichtöl oben links rein, Festbrennstoff aufs Band unten."),
+    fluid_assembly("Raketentreibstoff (6)", "rocket-fuel", 6, items=("solid-fuel", "solid-fuel"), fluid="light-oil",
+                   desc="Festbrennstoff aufs untere Band, Leichtöl ins Rohr unten. Raketentreibstoff aufs obere Band."),
+    rocket_silo("Raketensilo", desc="Silo mit Ladestraße unten (Bänder fließen nach Osten): oberes Band Raketentreibstoff, unteres Band Leichtbauteile + Prozessoren. "
+                "Dazu passen die Blaupausen Leichtbauteile, Prozessoren und Raketentreibstoff in diesem Buch."),
     lava_foundry("Vulcanus: Lava -> geschmolzenes Eisen (4 Gießereien)", "iron", 4,
                  desc="Lava ins Rohr unten links (Offshore-Pumpe am Lavasee), Kalzit aufs Band (rechte Spur). Geschmolzenes Eisen oben links raus, Stein kommt aufs Band."),
     lava_foundry("Vulcanus: Lava -> geschmolzenes Kupfer (4 Gießereien)", "copper", 4,

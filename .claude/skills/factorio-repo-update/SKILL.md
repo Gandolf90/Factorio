@@ -14,11 +14,12 @@ Repo: https://gitlab.koenig.host/Josua/factorio (Branch `main`). **Jede Commit-M
    `tools/server_stand.sh`
    (SSH `josua@gameservertwo.koenig.host -p 2222`, liest per `sudo -n` aus `/home/amp/.ampdata/instances/Factorio01/factorio/server`.)
 3. **Bücher erzeugen**: `python3 tools/gen.py` → `Blueprints/Books/{Start,Mittel,Late}/buch.txt`, einzelne Blaupausen daneben und `Blueprints/Books/README.md`.
-   - Inhalt der Bücher: `tools/books.py`. Bauformen (Schmelze, Bergbau, Bahnhof, Schiff …): `tools/designs.py`; Öl, Chemie, Montage-Reihen und Planeten-Wissenschaften: `tools/designs2.py`. Hilfen (Blueprint-Format, Schienen-Turtle, Fundament): `tools/bp.py`.
+   - Inhalt der Bücher: `tools/books.py`. Bauformen (Schmelze, Bergbau, Bahnhof, Schiff …): `tools/designs.py`; Öl, Chemie, Montage-Reihen und Planeten-Wissenschaften: `tools/designs2.py`; Kreuzungen, Wartebereich, Durchgangs-/Flüssigkeitsbahnhof, Atomkraft, Verteidigung, Raketensilo: `tools/designs3.py`. Hilfen (Blueprint-Format, Schienen-Turtle, Fundament): `tools/bp.py`.
    - Vorhandene Blaupausen aus dem Repo lassen sich per Pfad in eine Buchliste in `books.py` aufnehmen.
 4. **Prüfen** (Pflicht vor dem Push): `tools/check.sh`
    - Lädt beim ersten Mal Factorio-Headless in der Version aus `SERVER.md` nach `tools/.factorio` (kostenlos, enthält Space Age).
-   - Baut jede Blaupause auf eigener Fläche/Plattform, belebt alle Geister und simuliert 150 s: Öfen schmelzen, Bohrer fördern, Dampfmaschinen laufen, ein Testzug fährt durch die Wendeschleife zum Bahnhof und wird be-/entladen, Plattformen produzieren (Weltraumwissenschaft, Treibstoff/Oxidator in den Triebwerken, Munition in den Türmen).
+   - Baut jede Blaupause auf eigener Fläche/Plattform, belebt alle Geister und simuliert 150 s: Öfen schmelzen, Bohrer fördern, Dampfmaschinen laufen, ein Testzug fährt durch die Wendeschleife zum Bahnhof und wird be-/entladen, Plattformen produzieren (Weltraumwissenschaft, Treibstoff/Oxidator in den Triebwerken, Munition in den Türmen), Atomkraftwerk unter 450 MW Last, Verteidigungslinie gegen einen Beißer-Angriff.
+   - Fahrende Züge: `b.variants = [(Name, dict(drives=[...]))]` – je Fahrt Einfahrt `x, y, h` (Gleisende, Fahrtrichtung 0–3 = N/O/S/W) und Ziel `ox, oy, oh` oder `station`. Der Test verlängert die Gleise nach außen, stellt die Züge drauf und prüft, dass alle am Ziel ankommen (mehrere Züge gleichzeitig = Signal-Test).
    - Jede Zeile muss `ERGEBNIS OK` zeigen. Bei `FEHLER` erst die Bauform reparieren.
    - Nach einem Factorio-Update auf dem Server: `tools/.factorio` löschen, damit die neue Version geladen wird.
 5. Commit + Push auf `main`, z. B. `Update server mod list (Factorio 2.1.30)` oder `Add Vulcanus foundry blueprint to late book`.
@@ -28,6 +29,8 @@ Repo: https://gitlab.koenig.host/Josua/factorio (Branch `main`). **Jede Commit-M
 
 - Greifarm-Richtung = Seite, von der er nimmt. Band-Richtung = Fließrichtung. Bohrer-Richtung = Ausgabeseite.
 - Schienen auf ungeraden Koordinaten; Haltestelle 2 Felder rechts vom Gleis (in Fahrtrichtung), Lok-Mitte 3 Felder hinter dem Halt, Waggons alle 7 Felder.
-- 90°-Kurve = curved-rail-a, -b, -b, -a; Versatz 13/13 (siehe `_RIGHT` in `bp.py`).
+- 90°-Kurve = curved-rail-a, -b, -b, -a; Versatz 13/13 (siehe `_RIGHT` in `bp.py`). 45°: `half()` (Versatz 4/9), `diagonal(n)`, `unhalf()`; S-Kurve = half + diagonal + unhalf (mind. 8 seitlich).
+- Signale: `Rail.signal()` setzt rechts vom Gleis am Gleisende. Jede Wartespur braucht an beiden Enden ein Signal, sonst ist sie ein Block mit der Einfahrt; Signale nicht direkt in eine Weiche setzen.
+- Kesselwagen: Pumpe in der obersten Reihe des Waggons dockt nicht an (Reihen 2–6 gehen).
 - Asteroidensammler: vordere Reihe und 3 Felder davor müssen leerer Weltraum sein. Triebwerke: hinter ihnen 90 Felder frei. `fill_tiles` beachtet das.
 - Chemiewerk/Triebwerk-Anschlüsse: Treibstoff und Oxidator dürfen sich nirgends berühren (auch nicht über Nachbar-Triebwerke) – im Zweifel Unterflurrohr.

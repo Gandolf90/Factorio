@@ -7,9 +7,9 @@ local SIM = 9000
 local function out(...) print("BPCHECK", ...) end
 
 local function lab_surface(name)
-  local s = game.create_surface(name, {width=320, height=320, default_enable_all_autoplace_controls=false,
+  local s = game.create_surface(name, {width=640, height=640, default_enable_all_autoplace_controls=false,
     autoplace_settings={tile={settings={["lab-dark-1"]={}}}, entity={settings={}}, decorative={settings={}}}})
-  s.request_to_generate_chunks({0,0}, 5); s.force_generate_chunk_requests()
+  s.request_to_generate_chunks({0,0}, 10); s.force_generate_chunk_requests()
   s.always_day = true
   return s
 end
@@ -34,6 +34,63 @@ local function offset_of(t, ghosts)
     end
   end
   if mx then return {x=mx - t.anchor.x, y=my - t.anchor.y} end
+end
+
+
+-- Fahrende Züge: Gleis an der Einfahrt nach außen verlängern, Zug(e) draufstellen, Ziel = Ende der verlängerten Ausfahrt
+local V = {[0]={0,-1},{1,0},{0,1},{-1,0}}
+local function extend(s, x, y, out, n)
+  local v = V[out]
+  local best
+  for _,rl in pairs(s.find_entities_filtered{type="straight-rail", position={x, y}, radius=3}) do
+    if not best or rl.position.x*v[1] + rl.position.y*v[2] > best.position.x*v[1] + best.position.y*v[2] then best = rl end
+  end
+  if not best then return nil end
+  local last = best
+  for k=1,n do
+    last = s.create_entity{name="straight-rail", position={best.position.x + 2*k*v[1], best.position.y + 2*k*v[2]}, direction=(out%2==0) and 0 or 4, force="player"}
+  end
+  return last
+end
+
+local function setup_drives(r, t, s, off)
+  r.drives = {}
+  if t.fill_tanks then for _,tk in pairs(s.find_entities_filtered{type="storage-tank"}) do tk.insert_fluid{name=t.fill_tanks, amount=25000} end end
+  if t.fill_chests then for _,c in pairs(s.find_entities_filtered{type="container"}) do c.insert{name=t.fill_chests, count=1600} end end
+  for di,d in ipairs(t.drives) do
+    local back = (d.h + 2) % 4
+    local far = extend(s, d.x + off.x, d.y + off.y, back, d.ext or 60)
+    local goal = d.ox and extend(s, d.ox + off.x, d.oy + off.y, d.oh, d.oext or 30)
+    if not far or (d.ox and not goal) then out(t.name, "FEHLER Gleis für Fahrt", di, "nicht gefunden") r.ok=false return end
+    local v = V[back]
+    local n = (d.locos or 1) + (d.cars or 2)
+    local cnt = d.trains or 1
+    local g = 0
+    local made = {}
+    for j=cnt,1,-1 do   -- von hinten nach vorne aufstellen
+      local cars = {}
+      for k=n-1,0,-1 do
+        local dist = 10 + 7*g + 2*(cnt-j) + (d.pos or 0)
+        g = g + 1
+        local nm = (k < (d.locos or 1)) and "locomotive" or (d.wagon or "cargo-wagon")
+        local c = s.create_entity{name=nm, position={far.position.x - v[1]*dist, far.position.y - v[2]*dist}, orientation=d.h/4, force="player"}
+        if not c then out(t.name, "FEHLER Wagen", di, j, k) r.ok=false return end
+        cars[k+1] = c
+        if nm == "locomotive" then c.insert{name="coal", count=50} end
+        if d.fill and nm == "fluid-wagon" then c.insert_fluid{name=d.fill, amount=50000} end
+        if d.fill and nm == "cargo-wagon" then c.insert{name=d.fill, count=4000} end
+      end
+      made[j] = cars[1].train
+    end
+    for j=1,cnt do
+      local tr = made[j]
+      local rec = d.station and {station=d.station, wait_conditions={{type="time", ticks=100000}}}
+                  or {rail=goal, temporary=true, wait_conditions={{type="time", ticks=100000}}}
+      tr.schedule = {current=1, records={rec}}
+      tr.manual_mode = false
+      r.drives[#r.drives+1] = {d=d, train=tr, goal=goal, idx=di}
+    end
+  end
 end
 
 local function setup(i, t)
@@ -97,7 +154,9 @@ local function setup(i, t)
     out(t.name, "FEHLER gebaut", n, "von", want) r.ok=false
     for nm,c in pairs(t.counts) do
       local have = s.count_entities_filtered{name=nm}
-      if have ~= c then out(t.name, "  fehlt:", nm, have, "von", c) end
+      if have ~= c then out(t.name, "  fehlt:", nm, have, "von", c)
+        for _,e in pairs(s.find_entities_filtered{name=nm}) do out(t.name, "    vorhanden", serpent.line({e.position.x - off.x, e.position.y - off.y})) end
+      end
     end
   end
   local rest = s.count_entities_filtered{name="entity-ghost"}
@@ -127,10 +186,30 @@ local function setup(i, t)
     for _,e in pairs(s.find_entities_filtered{type={"boiler","inserter"}}) do e.insert{name="coal", count=20} end
   elseif f == "smelter" then
     r.lines = {}
+  elseif f == "defense" then
+    for _,it in pairs(t.chest_items or {}) do
+      for _,c in pairs(s.find_entities_filtered{type="container"}) do c.insert{name=it[1], count=it[2]} end
+    end
+  elseif f == "nuclear" then
+    for _,re in pairs(s.find_entities_filtered{type="reactor"}) do re.insert{name="uranium-fuel-cell", count=10} end
+    for _,h in pairs(s.find_entities_filtered{type={"reactor","heat-pipe","boiler"}}) do h.temperature = 900 end
+    local sub = s.find_entities_filtered{type="electric-pole"}[1]
+    for dx=-8,8 do for dy=-8,8 do
+      if not r.load then
+        local pp = {sub.position.x+dx, sub.position.y+dy}
+        if s.can_place_entity{name="electric-energy-interface", position=pp, force="player"} then
+          local ei = s.create_entity{name="electric-energy-interface", position=pp, force="player"}
+          if ei.is_connected_to_electric_network() then r.load = ei else ei.destroy() end
+        end
+      end
+    end end
+    local j = t.load_mw * 1e6 / 60
+    r.load.power_production = 0; r.load.electric_buffer_size = j * 2; r.load.power_usage = j
   elseif f == "hub" then
     local hub = s.find_entities_filtered{type="space-platform-hub"}[1]
     for _,it in pairs(t.hub_items or {}) do hub.insert{name=it[1], count=it[2]} end
   end
+  if t.drives then setup_drives(r, t, s, off) end
   if t.train then
     local tr = t.train
     local x, y = tr.x + off.x, tr.y + off.y
@@ -165,6 +244,18 @@ end
 
 local function step(i, r, tick)
   local t = r.t
+  if t.enemies and tick == 3000 and r.ok then
+    local en = t.enemies
+    r.enemies = {}
+    for k=1,en.count do
+      local p = r.s.find_non_colliding_position(en.name, {en.x + r.off.x + (k % 8) * 2 - 8, en.y + r.off.y - math.floor(k / 8) * 2}, 10, 0.5)
+      local u = p and r.s.create_entity{name=en.name, position=p, force="enemy"}
+      if u then
+        r.enemies[#r.enemies+1] = u
+        pcall(function() u.commandable.set_command{type=defines.command.attack_area, destination={en.x + r.off.x, r.off.y + 4}, radius=20, distraction=defines.distraction.by_anything} end)
+      end
+    end
+  end
   if t.feeds and r.ok then
     if not r.feedents then
       r.feedents = {}
@@ -239,6 +330,35 @@ local function report(i, r)
       out(t.name, "Ausgabe", t.out_fluid, math.floor(amt))
       if amt < 1 then r.ok = false end
     end
+  elseif t.sim == "defense" then
+    for _,tu in pairs(s.find_entities_filtered{type={"ammo-turret","artillery-turret"}}) do
+      if tu.get_item_count() == 0 then out(t.name, "FEHLER Turm ohne Munition", tu.name, serpent.line(tu.position)) r.ok = false end
+    end
+    for _,tu in pairs(s.find_entities_filtered{type="fluid-turret"}) do
+      if tu.get_fluid_count() < 1 then out(t.name, "FEHLER Flammenwerfer ohne Öl", serpent.line(tu.position)) r.ok = false end
+    end
+    if r.enemies then
+      local alive = 0; for _,u in pairs(r.enemies) do if u.valid then alive = alive + 1 end end
+      local lost = {}
+      for nm,c in pairs(t.counts) do local have = s.count_entities_filtered{name=nm, force="player"}; if have < c then lost[#lost+1] = nm .. " " .. (c - have) end end
+      out(t.name, "Angriff:", #r.enemies, "Beißer, übrig", alive, "verloren:", #lost > 0 and table.concat(lost, ", ") or "nichts")
+      local turrets_lost = false
+      for _,l in pairs(lost) do if not l:find("wall") then turrets_lost = true end end
+      if alive > 0 or turrets_lost or #r.enemies == 0 then r.ok = false end
+    end
+  elseif t.sim == "silo" then
+    local parts = 0
+    for _,si in pairs(s.find_entities_filtered{type="rocket-silo"}) do parts = parts + si.rocket_parts + si.products_finished end
+    out(t.name, "Silo: Raketenteile", parts)
+    if parts == 0 then r.ok = false end
+  elseif t.sim == "nuclear" then
+    local tmin, work, tn = 1e9, 0, 0
+    for _,h in pairs(s.find_entities_filtered{type="boiler"}) do tmin = math.min(tmin, h.temperature) end
+    for _,tu in pairs(s.find_entities_filtered{type="generator"}) do tn = tn + 1; if tu.status == defines.entity_status.working then work = work + 1 end end
+    local rt = {}; for _,re in pairs(s.find_entities_filtered{type="reactor"}) do rt[#rt+1] = math.floor(re.temperature) end
+    local mw = r.load.energy / (t.load_mw * 1e6 / 60) * 100
+    out(t.name, "Atom: Reaktoren °C", table.concat(rt, "/"), "kältester Tauscher °C", math.floor(tmin), "Turbinen laufen", work, "von", tn, "Last gedeckt %", math.floor(mw))
+    if tmin < 500 or work < tn or mw < 95 then r.ok = false end
   elseif t.sim == "smelter" then
     local done, idle = 0, 0
     for _,f in pairs(s.find_entities_filtered{type="furnace"}) do
@@ -305,6 +425,55 @@ local function report(i, r)
     end
     for _,tu in pairs(s.find_entities_filtered{type="ammo-turret"}) do
       if tu.get_item_count() == 0 then out(t.name, "FEHLER Turm ohne Munition", serpent.line(tu.position)) r.ok=false end
+    end
+  end
+  if r.drives then
+    local states, waiting = {}, 0
+    if t.verbose then
+      for _,pm in pairs(s.find_entities_filtered{name="pump"}) do
+        local st = pm.status; for k,v in pairs(defines.entity_status) do if v == st then st = k end end
+        out(t.name, "  Pumpe", string.format("%.1f,%.1f", pm.position.x - r.off.x, pm.position.y - r.off.y), st)
+      end
+      for _,sg in pairs(s.find_entities_filtered{type={"rail-signal","rail-chain-signal"}}) do
+        local st = sg.signal_state; for k,v in pairs(defines.signal_state) do if v == st then st = k end end
+        out(t.name, "  Signal", sg.name, string.format("%.1f,%.1f", sg.position.x - r.off.x, sg.position.y - r.off.y), sg.direction, st)
+      end
+    end
+    for _,dr in pairs(r.drives) do
+      local tr = dr.train
+      local sn = tostring(tr.state)
+      for k,v in pairs(defines.train_state) do if v == tr.state then sn = k end end
+      local p = tr.front_stock.position
+      local ok
+      if t.expect_state then
+        ok = sn == t.expect_state
+        local b = t.inside
+        if b then ok = ok and p.x - r.off.x >= b[1] and p.x - r.off.x <= b[3] and p.y - r.off.y >= b[2] and p.y - r.off.y <= b[4] end
+        ok = ok or tr.state == defines.train_state.wait_station
+      else
+        ok = tr.state == defines.train_state.wait_station
+        if ok and dr.goal then ok = math.abs(p.x - dr.goal.position.x) + math.abs(p.y - dr.goal.position.y) < 16 end
+      end
+      if t.verbose then
+        local sg = tr.signal
+        out(t.name, "  Zug wartet an", sg and sg.valid and string.format("%s %.1f,%.1f", sg.name, sg.position.x - r.off.x, sg.position.y - r.off.y) or "-",
+            "Pfad", tr.has_path and tr.path and tr.path.size or "-", "Ende", tr.path_end_rail and string.format("%.0f,%.0f", tr.path_end_rail.position.x - r.off.x, tr.path_end_rail.position.y - r.off.y) or "-")
+      end
+      out(t.name, "Fahrt", dr.idx, sn, string.format("%.0f,%.0f", p.x - r.off.x, p.y - r.off.y), tr.station and tr.station.backer_name or "", ok and "ok" or "NICHT AM ZIEL")
+      if not ok then r.ok = false end
+      if dr.d.check == "fluid_loaded" then
+        local a = 0; for _,w in pairs(tr.fluid_wagons) do a = a + w.get_fluid_count() end
+        out(t.name, "Flüssigkeit im Zug:", math.floor(a)); if a < 1000 then r.ok = false end
+      elseif dr.d.check == "fluid_unloaded" then
+        local a = 0; for _,tk in pairs(s.find_entities_filtered{type="storage-tank"}) do a = a + tk.get_fluid_count() end
+        out(t.name, "Flüssigkeit in Tanks:", math.floor(a)); if a < 1000 then r.ok = false end
+      elseif dr.d.check == "loaded" then
+        local c = 0; for _,w in pairs(tr.cargo_wagons) do c = c + w.get_item_count() end
+        out(t.name, "Zug geladen:", c); if c == 0 then r.ok = false end
+      elseif dr.d.check == "unloaded" then
+        local c = 0; for _,ch in pairs(s.find_entities_filtered{type="container"}) do c = c + ch.get_item_count() end
+        out(t.name, "Entladen in Kisten:", c); if c == 0 then r.ok = false end
+      end
     end
   end
   if r.train then

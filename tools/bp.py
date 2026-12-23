@@ -162,7 +162,48 @@ class Rail:
         dd = (d + 4 * self.h) % 16
         if name in ("straight-rail", "half-diagonal-rail"):
             dd %= 8
-        self.bp.add(name, self.x + rx, self.y + ry, dd)
+        key = (name, self.x + rx, self.y + ry, dd)
+        seen = self.bp.__dict__.setdefault("_rails", set())
+        if key not in seen:   # sich überlagernde Gleise (Weichen, Kreuzungen) nur einmal setzen
+            seen.add(key)
+            self.bp.add(name, self.x + rx, self.y + ry, dd)
+
+    def _move(self, dx, dy):
+        dx, dy = _rot(dx, dy, self.h)
+        self.x += dx; self.y += dy
+
+    # 45°-Stücke (im Spiel 2.1 vermessen): diag = "R" heißt 45° rechts von h, "L" 45° links
+    def half(self, right=True):
+        """Von gerade auf 45° diagonal abbiegen (erste Hälfte einer 90°-Kurve)."""
+        assert not getattr(self, "diag", None)
+        for name, dx, dy, d in (_RIGHT[:2] if right else _LEFT[:2]):
+            self._put(name, dx, dy, d)
+        self._move(4 if right else -4, -9)
+        self.diag = "R" if right else "L"
+        return self
+
+    def diagonal(self, n):
+        """n diagonale Gleisstücke (je 2 Felder seitlich und vor)."""
+        sx = 1 if self.diag == "R" else -1
+        for _ in range(n):
+            self._put("straight-rail", sx, -1, 2 if sx > 0 else 6)
+            self._move(2 * sx, -2)
+        return self
+
+    def unhalf(self):
+        """Von 45° zurück auf die ursprüngliche Richtung (S-Kurve = half + diagonal + unhalf)."""
+        if self.diag == "R":
+            self._put("curved-rail-a", 4, -7, 10); self._put("curved-rail-b", 2, -2, 10); self._move(4, -9)
+        else:
+            self._put("curved-rail-a", -4, -7, 8); self._put("curved-rail-b", -2, -2, 8); self._move(-4, -9)
+        self.diag = None
+        return self
+
+    def signal(self, chain=False, back=0):
+        """Signal am aktuellen Gleisende für Züge in Fahrtrichtung (rechts vom Gleis). back = Felder zurück (gerade)."""
+        x, y = self.pos_ahead(0.5 - back, 1.5)
+        self.bp.add("rail-chain-signal" if chain else "rail-signal", x, y, (4 * self.h + 8) % 16)
+        return self
 
     def straight(self, tiles):
         assert tiles % 2 == 0

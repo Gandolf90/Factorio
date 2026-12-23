@@ -161,6 +161,8 @@ def double_curve(label, desc=""):
     # Außen-Gleis wird von Zügen in Gegenrichtung befahren – Geometrie ist symmetrisch
     b.add("big-electric-pole", 3, 2)
     b.sim = dict(anchor=("big-electric-pole", 3, 2))
+    # Testfahrt: je ein Zug durch die Innen- und die Außenkurve
+    b.variants = [("Züge fahren", dict(drives=[dict(x=5, y=0, h=0, ox=22, oy=-17, oh=1), dict(x=22, y=-21, h=3, ox=1, oy=0, oh=2)]))]
     return b
 
 

@@ -1,0 +1,233 @@
+"""Züge (Kreuzungen, Abzweig, Wartebereich, Durchgangs-/Flüssigkeitsbahnhof), Atomkraft, Verteidigung, Module, Raketensilo."""
+from bp import BP, Rail, N, E, S, W
+
+# ------------------------------------------------------------------ Kreuzungen
+# Arme im Uhrzeigersinn: 0 = Süd, 1 = West, 2 = Nord, 3 = Ost. Alles wird für den Südarm gezeichnet
+# (Einfahrt x=3 nach Norden, Ausfahrt x=-1 nach Süden) und um die Mitte (1,1) gedreht.
+ARM = "SWNE"
+R_ = 21  # halbe Kantenlänge um (1,1): Gleise von -20 bis 22
+
+
+def _rc(x, y, k):
+    dx, dy = x - 1, y - 1
+    for _ in range(k % 4):
+        dx, dy = -dy, dx
+    return 1 + dx, 1 + dy
+
+
+def _rail(b, x, y, h, k):
+    x, y = _rc(x, y, k)
+    return Rail(b, x, y, (h + k) % 4)
+
+
+def _entry(k):   # Einfahrt des Arms k: Gleisende an der Kante, Fahrtrichtung nach innen
+    x, y = _rc(3, 22, k); return dict(x=x, y=y, h=k % 4)
+
+
+def _exit(k):
+    x, y = _rc(-1, 22, k); return dict(ox=x, oy=y, oh=(k + 2) % 4)
+
+
+def junction(label, arms, turns="LR", desc=""):
+    """Kreuzung/Abzweig für Doppelgleis (Rechtsverkehr, Gleisabstand 4). arms z. B. "SWNE" oder "SNE".
+    turns: "L" Linksabbieger, "R" Rechtsabbieger. Kettensignale an allen Einfahrten, Signale an allen Ausfahrten."""
+    b = BP(label, desc, icons=["rail", "rail-chain-signal"])
+    ks = [ARM.index(a) for a in arms]
+    moves = []
+    for k in ks:
+        _rail(b, 3, 22, 0, k).straight(10).signal(chain=True, back=8)    # Einfahrt bis zur ersten Weiche
+        _rail(b, -1, 12, 2, k).straight(10).signal(back=2)               # Ausfahrt ab der letzten Zusammenführung
+        if (k + 2) % 4 in ks:
+            _rail(b, 3, 22, 0, k).straight(42); moves.append((k, (k + 2) % 4))
+        if "R" in turns and (k + 3) % 4 in ks:
+            _rail(b, 3, 16, 0, k).turn(True); moves.append((k, (k + 3) % 4))
+        if "L" in turns and (k + 1) % 4 in ks:
+            _rail(b, 3, 12, 0, k).turn(False); moves.append((k, (k + 1) % 4))
+    b.sim = {}
+    # Testfahrten: pro Variante jede Ausfahrt höchstens einmal, alle Züge gleichzeitig
+    groups = {}
+    for a, c in moves:
+        kind = "geradeaus" if c == (a + 2) % 4 else ("rechts" if c == (a + 3) % 4 else "links")
+        groups.setdefault(kind, []).append((a, c))
+    b.variants = []
+    for kind, ms in groups.items():
+        used, cur = set(), []
+        for a, c in ms:
+            if c in used:
+                continue
+            used.add(c); cur.append(dict(**_entry(a), **_exit(c)))
+        b.variants.append((f"Züge {kind} ({len(cur)})", dict(drives=cur)))
+    return b
+
+
+# ------------------------------------------------------------------ Wartebereich
+def stacker(label, lanes=4, desc=""):
+    """Wartebereich vor einem Bahnhof auf dem Ostgleis (x=5, nach Norden). Hauptgleis = Spur 1, weitere Spuren
+    per S-Kurve nach rechts (Abstand 8, dann je 4). Platz je Spur für einen 1-4-Zug. Westgleis (x=1) läuft durch."""
+    b = BP(label, desc, icons=["rail", "rail-chain-signal", "locomotive"])
+    Y, YT = 76, 0                       # südlichste Weiche / südlichste Zusammenführung
+    n = lanes - 1
+    bot, top = Y + 8 * (n - 1) + 6, YT - 8 * (n - 1) - 6
+    m = Rail(b, 5, bot, 0).straight(bot - top)
+    Rail(b, 5, bot, 0).straight(4).signal(chain=True, back=2)                 # Einfahrt
+    Rail(b, 5, YT + 10, 0).straight(2).signal(back=0)                         # Ende Spur 1 (hinter der Weiche)
+    Rail(b, 5, Y - 12, 0).straight(2).signal(back=0)                          # Anfang Spur 1
+    Rail(b, 1, top, 2).straight(bot - top)
+    Rail(b, 1, top, 2).straight(2).signal(back=0)
+    Rail(b, 1, bot - 4, 2).straight(2).signal(back=0)
+    for i in range(n):
+        lv = Y - YT - 36 + 8 * i
+        r = Rail(b, 5, Y + 8 * i, 0).half(True).diagonal(2 * i).unhalf().straight(2).signal(back=0).straight(lv - 2)
+        r.signal(back=2)
+        Rail(b, 5, YT - 8 * i, 2).half(False).diagonal(2 * i).unhalf()
+    b.sim = dict(expect_state="wait_signal", inside=(-2, top, 13 + 4 * n, bot - 6))
+    b.variants = [("Spur 2 einzeln", dict(expect_state=None, inside=None, drives=[dict(x=5, y=bot, h=0, ox=13, oy=30, oh=0, oext=0)])),
+                  ("Spur 4 einzeln", dict(expect_state=None, inside=None, drives=[dict(x=5, y=bot, h=0, ox=21, oy=30, oh=0, oext=0)])),
+                  (f"{lanes + 1} Züge 1-4", dict(drives=[dict(x=5, y=bot, h=0, ox=5, oy=top, oh=0, cars=4, trains=lanes + 1, ext=95)]))]
+    return b
+
+
+# ------------------------------------------------------------------ Durchgangsbahnhof
+def through_station(label, cars=4, loading=True, fluid=False, name=None, rows=(1, 3, 5), ins="fast-inserter", chest="steel-chest",
+                    belt="fast-transport-belt", desc=""):
+    """Durchgangsbahnhof am Ostgleis (x=5, nach Norden): Ausweichgleis per S-Kurve nach rechts (x=13) mit Haltestelle,
+    Hauptgleis bleibt für durchfahrende Züge frei. Waggons -> Kisten/Band (oder Pumpen/Tanks) auf der Ostseite."""
+    st_name = name or label
+    b = BP(label, desc, icons=["train-stop", "fluid-wagon" if fluid else chest, "rail"])
+    ls = 7 * (cars + 1) + 10; ls += ls % 2       # Länge Ausweichgleis (gerade)
+    m = -36 - ls                                # Zusammenführung am Hauptgleis
+    bot, top = 6, m - 6
+    Rail(b, 5, bot, 0).straight(bot - top)                                   # Hauptgleis
+    Rail(b, 5, bot, 0).straight(2).signal(chain=True, back=0)                # Einfahrt
+    Rail(b, 5, m - 2, 0).straight(2).signal(back=0)                          # Ausfahrt
+    Rail(b, 1, top, 2).straight(bot - top)                                   # Westgleis
+    Rail(b, 1, top, 2).straight(2).signal(back=0)
+    Rail(b, 1, bot - 2, 2).straight(2).signal(back=2)
+    Rail(b, 5, 0, 0).half(True).unhalf().straight(2).signal(back=0).straight(ls - 4).signal(back=0).straight(2)
+    Rail(b, 5, m, 2).half(False).unhalf()
+    sx, sy = 15, -18 - ls + 6                                                # Haltestelle (2 rechts vom Gleis x=13)
+    b.add("train-stop", sx, sy, N, station=st_name, manual_trains_limit=1)
+    poles = set()
+    for k in range(1, cars + 1):
+        c = sy + 3 + 7 * k
+        poles.update((c - 3.5, c + 3.5))
+        for j in range(6):
+            yy = c - 2.5 + j
+            if fluid:
+                if j in rows: b.add("pump", 15, yy, W if loading else E)       # Pumpe zeigt in Flussrichtung; Reihe 0 dockt nicht an
+            else:
+                b.add(ins, 14.5, yy, E if loading else W)                    # Greifarm-Richtung = Seite, von der er nimmt
+                b.add(chest, 15.5, yy)
+                b.add(ins, 16.5, yy, E if loading else W)
+        if fluid:
+            b.add("storage-tank", 18.5, c)
+    y0, y1 = min(poles), max(poles)
+    for py in sorted(poles):
+        b.add("medium-electric-pole", 14.5, py)
+    yy = y1
+    while yy > y0:     # Band bzw. Sammelleitung neben der ganzen Waggonreihe
+        if fluid:
+            b.add("pipe", 16.5, yy - 0.5)
+        else:
+            b.add(belt, 17.5, yy - 0.5, S if loading else N)
+        yy -= 1
+    b.autowire()
+    wag = "fluid-wagon" if fluid else "cargo-wagon"
+    go = dict(x=5, y=bot, h=0, station=st_name, cars=cars, wagon=wag)
+    if fluid:
+        go.update(check="fluid_loaded" if loading else "fluid_unloaded", fill=None if loading else "crude-oil")
+    else:
+        go.update(check="loaded" if loading else "unloaded", fill=None if loading else "iron-plate")
+    pre = dict(fill_tanks="crude-oil") if fluid and loading else (dict(fill_chests="iron-plate") if loading else {})
+    b.sim = dict(power=True, **pre)
+    b.variants = [("Zug hält", dict(drives=[go])),
+                  ("Durchfahrt während Halt", dict(drives=[dict(go, pos=40), dict(x=5, y=bot, h=0, ox=5, oy=top, oh=0, ext=0)]))]
+    return b
+
+
+# ------------------------------------------------------------------ Atomkraft
+def nuclear_2x2(label, hx=12, desc=""):
+    """4 Reaktoren im Quadrat (je 3 Nachbarn -> 480 MW). Links und rechts je eine doppelte Wärmeleitung mit
+    Wärmetauschern darüber/darunter (1 Tauscher : 2 Turbinen), Wasser per Offshore-Pumpe am Ende jeder Reihe."""
+    b = BP(label, desc, icons=["nuclear-reactor", "steam-turbine"])
+    for cx in (-2.5, 2.5):
+        for cy in (-2.5, 2.5):
+            b.add("nuclear-reactor", cx, cy)
+    for sd in (1, -1):
+        for i in range(hx):
+            x = sd * (6.5 + 3 * i)
+            b.add("heat-exchanger", x, -2, N); b.add("heat-exchanger", x, 2, S)   # Wärme von der Leitung, Dampf nach außen
+            for ty in (-5.5, -10.5, 5.5, 10.5):
+                b.add("steam-turbine", x, ty)
+        for k in range(5, 5 + 3 * hx):
+            b.add("heat-pipe", sd * (k + 0.5), -0.5); b.add("heat-pipe", sd * (k + 0.5), 0.5)
+        xe = sd * (5 + 3 * hx + 0.5)
+        b.add("offshore-pump", xe, -1.5, E if sd > 0 else W)   # zeigt zum Wasser
+        b.add("offshore-pump", xe, 1.5, E if sd > 0 else W)
+        for k in range(hx // 6):
+            b.add("substation", sd * (14 + 18 * k), -14); b.add("substation", sd * (14 + 18 * k), 14)
+    b.add("substation", 0, -7); b.add("substation", 0, 7)
+    b.autowire()
+    xe = 5 + 3 * hx + 1
+    water = [(sd * (x + 0.5), y + 0.5, "water") for sd in (1, -1) for x in range(xe, xe + 8) for y in range(-6, 6)]
+    b.sim = dict(sim="nuclear", pre_tiles=water, load_mw=450)
+    return b
+
+
+# ------------------------------------------------------------------ Verteidigung
+def defense_wall(label, groups=3, desc=""):
+    """Verteidigungslinie nach Norden, aneinanderreihbar (6 Felder je Gruppe): 2 Reihen Mauer, dahinter je Gruppe
+    Geschützturm, Laserturm, Flammenwerferturm. Ölleitung durch die Flammenwerfer, Munitionsband hinten."""
+    b = BP(label, desc, icons=["stone-wall", "gun-turret", "flamethrower-turret"])
+    W_ = 6 * groups
+    for x in range(W_):
+        b.add("stone-wall", x + 0.5, 0.5); b.add("stone-wall", x + 0.5, 1.5)
+        b.add("transport-belt", x + 0.5, 8.5, E)
+    for g in range(groups):
+        x0 = 6 * g
+        b.add("gun-turret", x0 + 1, 4)
+        b.add("laser-turret", x0 + 3, 4)
+        b.add("flamethrower-turret", x0 + 5, 4.5, N)              # unterste Reihe leitet das Öl seitlich weiter
+        for k in range(4):
+            b.add("pipe", x0 + k + 0.5, 5.5)
+        b.add("long-handed-inserter", x0 + 1.5, 6.5, S)           # Band (y 8.5) -> Geschützturm
+        b.add("medium-electric-pole", x0 + 2.5, 6.5)
+    b.autowire()
+    b.sim = dict(power=True, sim="defense", feeds=[["belt", 0.5, 8.5, "piercing-rounds-magazine", "piercing-rounds-magazine"],
+                                                   ["fluid", 0.5, 5.5, "light-oil"]],
+                 enemies=dict(name="medium-biter", count=24, x=W_ / 2, y=-35))
+    return b
+
+
+def artillery_post(label, desc=""):
+    b = BP(label, desc, icons=["artillery-turret", "artillery-shell"])
+    b.add("artillery-turret", 1.5, 1.5)
+    b.add("inserter", 1.5, 3.5, S)          # Kiste -> Artillerie
+    b.add("steel-chest", 1.5, 4.5)
+    b.add("medium-electric-pole", 0.5, 3.5)
+    for x in range(-1, 4):                   # kleine Mauer davor
+        b.add("stone-wall", x + 0.5, -1.5)
+    b.sim = dict(power=True, sim="defense", chest_items=[["artillery-shell", 20]])
+    return b
+
+
+# ------------------------------------------------------------------ Raketensilo
+def rocket_silo(label, desc=""):
+    """Raketensilo, Bänder unten (fließen nach Osten): oberes Band Raketentreibstoff, unteres Band Leichtbauteile + Prozessoren."""
+    b = BP(label, desc, icons=["rocket-silo", "rocket-part"])
+    b.add("rocket-silo", 4.5, 4.5, recipe="rocket-part")
+    for x in range(9):
+        if x == 4:
+            b.add("medium-electric-pole", x + 0.5, 9.5)
+        elif x % 2 == 0:
+            b.add("long-handed-inserter", x + 0.5, 9.5, S)     # unteres Band -> Silo
+        else:
+            b.add("fast-inserter", x + 0.5, 9.5, S)            # oberes Band -> Silo
+    for x in range(-1, 10):
+        b.add("fast-transport-belt", x + 0.5, 10.5, E)
+        b.add("fast-transport-belt", x + 0.5, 11.5, E)
+    b.add("medium-electric-pole", -0.5, 9.5); b.add("medium-electric-pole", 9.5, 9.5)
+    b.autowire()
+    b.sim = dict(power=True, sim="silo", feeds=[["belt", -0.5, 10.5, "rocket-fuel", "rocket-fuel"],
+                                                ["belt", -0.5, 11.5, "low-density-structure", "processing-unit"]])
+    return b

@@ -31,7 +31,17 @@ def slug(t):
 
 
 def test_entry(bp):
-    s = dict(bp.sim)
+    """Ein Test pro Variante (bp.variants = [(Name, sim-Zusatz)]), sonst einer."""
+    out = []
+    for suffix, extra in (getattr(bp, "variants", None) or [("", {})]):
+        t = _test_entry(bp, extra)
+        if suffix: t["name"] += " – " + suffix
+        out.append(t)
+    return out
+
+
+def _test_entry(bp, extra):
+    s = dict(bp.sim); s.update(extra)
     cnt = Counter(e["name"] for e in bp.ents)
     name = min((n for n in cnt if n not in ("space-platform-hub", "offshore-pump")), key=lambda n: (cnt[n], n))
     pts = [e["position"] for e in bp.ents if e["name"] == name]
@@ -66,7 +76,7 @@ def main():
         for i, it in enumerate(items, 1):
             if isinstance(it, BP):
                 objs.append(it)
-                tests.append(test_entry(it))
+                tests.extend(test_entry(it))
                 fn = f"{i:02d}-{slug(it.label)}.txt"
                 open(os.path.join(d, fn), "w").write(encode(it.to_obj()) + "\n")
                 readme.append(f"- **{it.label}** ([einzeln]({key}/{fn})) – {it.desc}")
