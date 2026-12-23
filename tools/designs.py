@@ -270,7 +270,7 @@ def science_platform(label, desc=""):
     return b
 
 
-def transport_ship(label, rockets=False, desc=""):
+def transport_ship(label, rockets=False, desc="", turrets=None, ammo=("firearm-magazine", "piercing-rounds-magazine"), ammo2=None, poles=(-8.5, -0.5, 8.5)):
     """Transportschiff mit 2 Triebwerken, Treibstoff/Oxidator aus Asteroiden, Türme vorne an einem Munitionsband.
     Hub-zentriert: alle Maschinen nehmen/geben direkt am Hub."""
     b = BP(label, desc, icons=["thruster", "space-platform-hub"] + (["rocket-turret"] if rockets else ["gun-turret"]))
@@ -291,11 +291,11 @@ def transport_ship(label, rockets=False, desc=""):
     b.add("inserter", -4.5, 1.5, E); b.add("inserter", -4.5, 2.5, W)
     # --- Osten: Sammler, Munition aufs Band (Filter-Greifarm)
     b.add("asteroid-collector", 6.5, -2.5, E); b.add("inserter", 4.5, -2.5, E)
-    ammo = [{"index": 1, "name": "firearm-magazine"}, {"index": 2, "name": "piercing-rounds-magazine"}]
-    b.add("fast-inserter", 4.5, 1.5, W, use_filters=True, filters=ammo)
-    if rockets:  # Raketen auf die andere Bandspur (Seiteneinspeisung), damit nichts verstopft
-        b.add("fast-inserter", 4.5, 0.5, W, use_filters=True,
-              filters=[{"index": 1, "name": "rocket"}, {"index": 2, "name": "explosive-rocket"}])
+    b.add("fast-inserter", 4.5, 1.5, W, use_filters=True, filters=[{"index": i + 1, "name": n} for i, n in enumerate(ammo)])
+    if rockets and not ammo2:
+        ammo2 = ("rocket", "explosive-rocket")
+    if ammo2:  # zweite Munition auf die andere Bandspur (Seiteneinspeisung), damit nichts verstopft
+        b.add("fast-inserter", 4.5, 0.5, W, use_filters=True, filters=[{"index": i + 1, "name": n} for i, n in enumerate(ammo2)])
         b.add("transport-belt", 5.5, 0.5, E)
         b.add("transport-belt", 6.5, 0.5, S)   # echte Seiteneinspeisung in (6.5, 1.5)
     for x in range(5, 13):
@@ -306,7 +306,9 @@ def transport_ship(label, rockets=False, desc=""):
     for x in range(12, -13, -1):
         b.add("transport-belt", x + 0.5, -15.5, W)
     # Türme vorne
-    if rockets:
+    if turrets:
+        pass
+    elif rockets:
         turrets = [("gun-turret", -10, -18), ("rocket-turret", -6.5, -18.5), ("gun-turret", -2, -18),
                    ("rocket-turret", 1.5, -18.5), ("gun-turret", 6, -18), ("rocket-turret", 10.5, -18.5)]
     else:
@@ -314,7 +316,7 @@ def transport_ship(label, rockets=False, desc=""):
     for name, tx, ty in turrets:
         b.add(name, tx, ty)
         b.add("inserter", tx - 0.5 if name == "gun-turret" else tx, -16.5, S)
-    for px in (-8.5, -0.5, 8.5):
+    for px in poles:
         b.add("medium-electric-pole", px, -16.5)
     # --- Süden: Treibstoff (links, Eingang Osten) / Oxidator (rechts, Eingang Westen)
     b.add("chemical-plant", -2.5, 6.5, E, recipe="thruster-fuel"); b.add("inserter", -2.5, 4.5, N)

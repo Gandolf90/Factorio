@@ -9,7 +9,7 @@ POLE_REACH = {"small-electric-pole": 7.5, "medium-electric-pole": 9, "big-electr
 SIZE = {"stone-furnace": (2, 2), "steel-furnace": (2, 2), "electric-furnace": (3, 3), "electric-mining-drill": (3, 3),
         "big-mining-drill": (5, 5), "space-platform-hub": (8, 8), "crusher": (2, 3), "asteroid-collector": (3, 3),
         "gun-turret": (2, 2), "rocket-turret": (3, 3), "railgun-turret": (3, 5), "solar-panel": (3, 3), "accumulator": (2, 2),
-        "assembling-machine-2": (3, 3), "assembling-machine-3": (3, 3), "chemical-plant": (3, 3), "thruster": (4, 5),
+        "assembling-machine-2": (3, 3), "fusion-reactor": (6, 6), "fusion-generator": (3, 5), "cryogenic-plant": (5, 5), "oil-refinery": (5, 5), "lightning-collector": (2, 2), "heating-tower": (3, 3), "agricultural-tower": (3, 3), "biochamber": (3, 3), "roboport": (4, 4), "steel-chest": (1, 1), "assembling-machine-3": (3, 3), "chemical-plant": (3, 3), "thruster": (4, 5),
         "cargo-bay": (4, 4), "foundry": (5, 5), "substation": (2, 2), "big-electric-pole": (2, 2), "beacon": (3, 3),
         "boiler": (3, 2), "steam-engine": (3, 5), "storage-tank": (3, 3), "recycler": (2, 4), "electromagnetic-plant": (4, 4)}
 ROLLING = {"locomotive", "cargo-wagon", "fluid-wagon"}

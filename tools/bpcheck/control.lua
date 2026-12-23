@@ -249,6 +249,22 @@ local function setup(i, t)
     local hub = s.find_entities_filtered{type="space-platform-hub"}[1]
     for _,it in pairs(t.hub_items or {}) do hub.insert{name=it[1], count=it[2]} end
   end
+  for _,it in pairs(t.insert or {}) do for _,e in pairs(s.find_entities_filtered{name=it[1]}) do e.insert{name=it[2], count=it[3]} end end
+  if t.preheat then for _,h in pairs(s.find_entities_filtered{type={"heat-pipe","boiler","reactor"}}) do h.temperature = t.preheat end end
+  if t.boot_mw then   -- Fremdstrom nur zum Anfahren, wird nach boot_ticks abgebaut
+    local sub = s.find_entities_filtered{type="electric-pole"}[1]
+    for dx=-8,8 do for dy=-8,8 do
+      if not r.boot then
+        local pp = {sub.position.x+dx, sub.position.y+dy}
+        if s.can_place_entity{name="electric-energy-interface", position=pp, force="player"} then
+          local ei = s.create_entity{name="electric-energy-interface", position=pp, force="player"}
+          if ei.is_connected_to_electric_network() then r.boot = ei else ei.destroy() end
+        end
+      end
+    end end
+    local js = t.boot_mw * 1e6 / 60
+    r.boot.power_usage = 0; r.boot.electric_buffer_size = js; r.boot.power_production = js
+  end
   if t.drives then setup_drives(r, t, s, off) end
   if t.train then
     local tr = t.train
@@ -295,6 +311,15 @@ local function step(i, r, tick)
         pcall(function() u.commandable.set_command{type=defines.command.attack_area, destination={en.x + r.off.x, r.off.y + 4}, radius=20, distraction=defines.distraction.by_anything} end)
       end
     end
+  end
+  if r.boot and r.boot.valid and tick >= (t.boot_ticks or 3000) then r.boot.destroy() end
+  if t.verbose and t.planet and r.ok and tick % 900 == 0 then
+    local ps = game.forces.player.get_item_production_statistics(r.s)
+    local fs = game.forces.player.get_fluid_production_statistics(r.s)
+    local tw = r.s.find_entities_filtered{name="heating-tower"}[1]
+    local hx = r.s.find_entities_filtered{name="heat-exchanger"}[1]
+    out(t.name, "  T", tick, "Turm", tw and math.floor(tw.temperature), tw and serpent.line(tw.get_fuel_inventory().get_contents()), "Tauscher", hx and math.floor(hx.temperature),
+        "made", serpent.line(ps.input_counts), "fl", serpent.line(fs.input_counts))
   end
   if t.feeds and r.ok and (not t.feed_ticks or tick < t.feed_ticks) then
     if not r.feedents then
@@ -357,14 +382,22 @@ local function report(i, r)
     for _,m in pairs(s.find_entities_filtered{type={"assembling-machine","furnace"}}) do
       total = total + 1
       done = done + m.products_finished
-      if m.products_finished == 0 then
-        local rc = m.get_recipe() and m.get_recipe().name or "?"
+      local rc0 = m.get_recipe() and m.get_recipe().name or "?"
+      if m.products_finished == 0 and not (t.may_idle and t.may_idle[rc0]) then
+        local rc = rc0
         local st = m.status; for k,v in pairs(defines.entity_status) do if v == st then st = k end end
         rc = rc .. "/" .. tostring(st)
         idle[rc] = (idle[rc] or 0) + 1
       end
     end
     out(t.name, "Fertigung: Maschinen", total, "Produkte", done)
+    if t.verbose then
+      for _,e in pairs(s.find_entities_filtered{type={"reactor","boiler","generator","offshore-pump"}}) do
+        local st = e.status; for k,v in pairs(defines.entity_status) do if v == st then st = k end end
+        local fl = {}; local ok, fb = pcall(function() return e.fluidbox end); if ok and fb then for i=1,#fb do local x = fb[i]; if x then fl[#fl+1] = x.name .. "=" .. math.floor(x.amount) .. "@" .. math.floor(x.temperature or 0) end end end; for i=1,0 do local x = e.fluidbox[i]; if x then fl[#fl+1] = x.name .. "=" .. math.floor(x.amount) .. "@" .. math.floor(x.temperature or 0) end end
+        out(t.name, "  E", e.name, string.format("%.1f,%.1f", e.position.x - r.off.x, e.position.y - r.off.y), st, (pcall(function() return e.temperature end) and e.temperature) and math.floor(e.temperature) or "", (e.type ~= "generator" and e.type ~= "offshore-pump" and e.get_fuel_inventory()) and serpent.line(e.get_fuel_inventory().get_contents()) or "", table.concat(fl, " "))
+      end
+    end
     for rc,c in pairs(idle) do out(t.name, "FEHLER untätig:", rc, c) r.ok = false end
     if next(idle) then
       local ins = {}
@@ -557,6 +590,17 @@ local function report(i, r)
     local armed, empty = 0, {}
     for _,tu in pairs(s.find_entities_filtered{type="ammo-turret"}) do
       if tu.get_item_count() == 0 then empty[#empty+1] = serpent.line(tu.position) else armed = armed + 1 end
+    end
+    if t.fusion then
+      local work, tn = 0, 0
+      for _,g in pairs(s.find_entities_filtered{type={"fusion-generator","fusion-reactor"}}) do
+        tn = tn + 1
+        local st = g.status; for k,v in pairs(defines.entity_status) do if v == st then st = k end end
+        out(t.name, "  Fusion", g.name, st)
+        if g.status == defines.entity_status.working or g.status == defines.entity_status.normal or g.status == defines.entity_status.full_output then work = work + 1 end
+      end
+      out(t.name, "Fusion: laufen", work, "von", tn)
+      if work < tn then r.ok = false end
     end
     if t.turrets_min then
       out(t.name, "Türme mit Munition", armed, "von", armed + #empty)

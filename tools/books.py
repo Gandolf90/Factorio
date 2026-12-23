@@ -35,6 +35,9 @@ START = [
              desc="Kupfer aufs obere Band, Eisen auf das Band in der Mitte (2. von unten). Verhältnis 3:2, Schaltkreise ganz unten raus (6/s)."),
     science_platform("Orbit-Wissenschaftsplattform",
                      desc="Erste Plattform, bleibt im Nauvis-Orbit. Am Hub ausrichten. Sammler -> Hub -> Brecher -> Ofen/Montage -> Weltraumwissenschaft im Hub. Munition wird selbst gefertigt (max. 20 im Hub)."),
+    ammo_ship("Start-Schiff (eigene Magazine)", piercing=False,
+              desc="Erstes Schiff für Nauvis <-> Vulcanus / Gleba. Am Hub ausrichten. Braucht keine Munition von unten: Eisen-Ofen und eine Montage machen gelbe Magazine "
+                   "direkt aufs Turmband vor den 6 Geschütztürmen (ca. 9 Magazine pro Minute, der Eisen-Ofen ist der Engpass – vor dem ersten Flug ein paar Magazine von Hand in die Türme). Treibstoff/Oxidator aus Asteroiden, Wasser aus Eis."),
 ]
 
 MITTEL = [
@@ -113,6 +116,13 @@ MITTEL = [
     assembly("Blaue Wissenschaft (12 Montagen)", [[("chemical-science-pack", "C")] * 12],
              A=("advanced-circuit", "engine-unit"), B=("", "sulfur"),
              desc="Band 1: rote Schaltkreise + Motoren, Band 2: Schwefel. Wissenschaft unten."),
+    ammo_ship("Schiff mit eigener Munition (panzerbrechend)",
+              desc="Am Hub ausrichten. Fertigt panzerbrechende Munition komplett selbst: fortgeschrittene Metall-Verarbeitung liefert Eisen und Kupfer, "
+                   "Elektroöfen machen Eisen, Kupfer und Stahl, zwei Montagen Magazine und Panzerbrechende. Treibstoff/Oxidator wie beim Transportschiff. "
+                   "Ca. 1 Magazin alle 10 s (Stahl ist der Engpass) – füllt die Türme in ruhigen Phasen auf; für Strecken mit Dauerbeschuss zusätzlich Munition per Hub-Anforderung mitnehmen."),
+    science_platform_big("Weltraumwissenschaft groß (3 Montagen 3)",
+                         desc="Bleibt im Nauvis-Orbit. Am Hub ausrichten. Wie die Orbit-Plattform, aber mit 3 Montagen 3 (gut 5x so viel Weltraumwissenschaft), "
+                              "eigenem Eisen-Ofen, 2 Sammlern und 3 Geschütztürmen. Magazine fertigt sie selbst (max. 20 im Hub)."),
     transport_ship("Transportschiff (innere Planeten)",
                    desc="Für Nauvis <-> Vulcanus / Gleba / Fulgora. Am Hub ausrichten. Treibstoff + Oxidator aus Asteroiden, Wasser aus Eis. "
                         "Munition per Hub-Anforderung (Magazine/Panzerbrechende) – ein Filter-Greifarm legt sie auf das Turmband."),
@@ -246,6 +256,8 @@ LATE = [
     assembly("Gleba: Agrarwissenschaft (8 Biokammern)", [[("agricultural-science-pack", "C")] * 8], machine="biochamber", belt="turbo-transport-belt",
              A=("bioflux", "pentapod-egg"), B=("", "nutrients"), planet="gleba",
              desc="Band 1: Bioflux + Pentapoden-Eier, Band 2: Nährstoffe. Wissenschaft unten – verdirbt, schnell abtransportieren."),
+    aquilo_starter("Aquilo: Startbasis (Strom aus Ammoniak, Eisplattformen)",
+                   desc="Josuas Startbasis: Offshore-Pumpe links an den Ammoniak-Ozean. Ammoniaklösung -> Eis + Ammoniak, daraus Festbrennstoff und Raketentreibstoff für 2 Heiztürme -> 4 Wärmetauscher -> 7 Turbinen. Rohöl (für Festbrennstoff) unten am Unterflurrohr von einem Pumpjack anschließen. Eis wird zu Eisplattformen. Zum Anfahren Raketentreibstoff in die Heiztürme und kurz Fremdstrom (z. B. Akkus). Das Aufwärmen der vielen Wärmeleitungen auf 500 °C dauert einige Minuten, danach läuft sie von allein (im Test vorgeheizt, 150 s ohne Fremdstrom stabil)."),
     heating_cross("Aquilo: Heizturm mit Wärmeleitungen", desc="Heizturm, Wärmeleitungen 10 Felder in alle Richtungen. Festbrennstoff/Raketentreibstoff aufs kurze Band, Brenner-Greifarm braucht keinen Strom. Gebäude an die Leitungen stellen."),
     ammonia_separation("Aquilo: Ammoniak + Eis (4 Chemiewerke)", 4,
                        desc="Ammoniaklösung (Offshore-Pumpe am Ammoniak-Meer) ins Rohr oben, Ammoniak unten raus, Eis aufs Band."),
@@ -255,10 +267,12 @@ LATE = [
                  desc="Band unten: Eis + Lithiumplatten. Kaltes Fluorketon ins Rohr unten links, heißes Fluorketon kommt oben rechts raus (zum Kühlen zurückführen). Wissenschaft aufs obere Band."),
     transport_ship("Late-Transporter mit Raketentürmen", rockets=True,
                    desc="Wie das Transportschiff, zusätzlich drei Raketentürme vorne (für Fulgora/Aquilo-Routen mit großen Asteroiden). Raketen + Magazine per Hub-Anforderung."),
-    ammo_ship("Schiff mit eigener Munition (panzerbrechend)",
-              desc="Am Hub ausrichten. Fertigt panzerbrechende Munition komplett selbst: fortgeschrittene Metall-Verarbeitung liefert Eisen und Kupfer, "
-                   "Elektroöfen machen Eisen, Kupfer und Stahl, zwei Montagen Magazine und Panzerbrechende. Treibstoff/Oxidator wie beim Transportschiff. "
-                   "Ca. 1 Magazin alle 10 s (Stahl ist der Engpass) – füllt die Türme in ruhigen Phasen auf; für Strecken mit Dauerbeschuss zusätzlich Munition per Hub-Anforderung mitnehmen."),
+    promethium_ship("Promethium-Schiff (Railguns + Fusion)",
+                    desc="Late-Schiff für den Flug zum Zerschmetterten Planeten. Am Hub ausrichten. Vorne 3 Railguns (große/riesige Asteroiden) und 4 Geschütztürme "
+                         "(Panzerbrechende) am Turmband: Filter-Greifarme legen Panzerbrechende und Railgun-Munition aus dem Hub auf je eine Bandspur. "
+                         "Strom: Fusionsflügel hinten links (Reaktor + 2 Generatoren, Kühlung in der Kryo-Anlage). Kisten gibt es auf Plattformen nicht: Fusionszellen von Hand in den Reaktor (ein Stapel reicht lange), "
+                         "zum ersten Füllen kalte Fluorketon-Fässer von Hand in die Montage oben (sie leert sie in den Kreislauf, der danach geschlossen bleibt; leere Fässer rausnehmen). "
+                         "Zum ersten Anfahren braucht der Reaktor 10 MW: Akkus oder die Solarpanels plus Geduld. Promethium-Brocken sammeln die Sammler in den Hub – für mehr Platz Frachtbuchten anbauen."),
     "Blueprints/Spaceships/LateGame/transport_planets_exept_aquilo.txt",
     "Blueprints/Spaceships/LateGame/aquilo_new.txt",
     "Blueprints/Spaceships/LateGame/aquilo_nuclear_v1.txt",

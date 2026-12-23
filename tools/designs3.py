@@ -374,13 +374,13 @@ def _ship_south(b):
     b.add("thruster", -3, 15.5, N); b.add("thruster", 4, 15.5, N)
 
 
-def ammo_ship(label, desc=""):
+def ammo_ship(label, desc="", piercing=True):
     """Schiff mit eigener Munitionsfertigung: fortgeschrittene Metall-Verarbeitung (Eisen + Kupfer), Elektroöfen für
     Eisen/Kupfer/Stahl, Montagen für Magazine und Panzerbrechende. Frachtbucht-Flügel im Osten = mehr Platz am Hub."""
     b = BP(label, desc, icons=["piercing-rounds-magazine", "space-platform-hub", "gun-turret"])
     b.add("space-platform-hub", 0, 0)
     # Norden: Brecher, Eisschmelze (Wasser unter dem Hub nach Süden)
-    b.add("crusher", -3, -6.5, N, recipe="advanced-metallic-asteroid-crushing")
+    b.add("crusher", -3, -6.5, N, recipe="advanced-metallic-asteroid-crushing" if piercing else "metallic-asteroid-crushing")
     b.add("inserter", -3.5, -4.5, S); b.add("inserter", -2.5, -4.5, N)
     b.add("medium-electric-pole", -1.5, -4.5)
     b.add("chemical-plant", 0.5, -6.5, N, recipe="ice-melting"); b.add("inserter", 0.5, -4.5, S)
@@ -397,19 +397,24 @@ def ammo_ship(label, desc=""):
     # Osten: Munitionskette (Greifarme können nur aus dem Hub nehmen, nicht aus Frachtbuchten)
     b.add("electric-furnace", 6.5, -2.5)                                              # Eisen
     b.add("fast-inserter", 4.5, -3.5, W, **filt("iron-ore")); b.add("fast-inserter", 4.5, -2.5, E)
-    b.add("electric-furnace", 6.5, 0.5)                                               # Kupfer
-    b.add("fast-inserter", 4.5, -0.5, W, **filt("copper-ore"))
     b.add("assembling-machine-2", 6.5, 3.5, recipe="firearm-magazine")                # Magazine aus Hub-Eisen
     b.add("fast-inserter", 4.5, 2.5, W)
-    b.add("electric-furnace", 10.5, -2.5)                                             # Stahl aus dem Eisen-Ofen
-    b.add("fast-inserter", 8.5, -2.5, W)
-    b.add("assembling-machine-2", 10.5, 1.5, recipe="piercing-rounds-magazine")
-    b.add("fast-inserter", 10.5, -0.5, N)                                             # Stahl -> Montage
-    b.add("fast-inserter", 8.5, 0.5, W)                                               # Kupfer -> Montage
-    b.add("fast-inserter", 8.5, 2.5, W)                                               # Magazine -> Montage
-    b.add("fast-inserter", 10.5, 3.5, N)                                              # Panzerbrechende -> Turmband
-    for x in (10.5, 11.5, 12.5):
-        b.add("transport-belt", x, 4.5, E)
+    if piercing:
+        b.add("electric-furnace", 6.5, 0.5)                                               # Kupfer
+        b.add("fast-inserter", 4.5, -0.5, W, **filt("copper-ore"))
+        b.add("electric-furnace", 10.5, -2.5)                                             # Stahl aus dem Eisen-Ofen
+        b.add("fast-inserter", 8.5, -2.5, W)
+        b.add("assembling-machine-2", 10.5, 1.5, recipe="piercing-rounds-magazine")
+        b.add("fast-inserter", 10.5, -0.5, N)                                             # Stahl -> Montage
+        b.add("fast-inserter", 8.5, 0.5, W)                                               # Kupfer -> Montage
+        b.add("fast-inserter", 8.5, 2.5, W)                                               # Magazine -> Montage
+        b.add("fast-inserter", 10.5, 3.5, N)                                              # Panzerbrechende -> Turmband
+        for x in (10.5, 11.5, 12.5):
+            b.add("transport-belt", x, 4.5, E)
+    else:   # Start: nur gelbe Magazine direkt aufs Turmband
+        b.add("fast-inserter", 8.5, 4.5, W)
+        for x in (9.5, 10.5, 11.5, 12.5):
+            b.add("transport-belt", x, 4.5, E)
     b.add("medium-electric-pole", 4.5, 1.5); b.add("medium-electric-pole", 8.5, -1.5); b.add("medium-electric-pole", 12.5, -0.5)
     XC = 13.5
     for y in range(4, -16, -1):
@@ -431,7 +436,8 @@ def ammo_ship(label, desc=""):
         _platform_power(b, side_xs, (13.5, 17.5), (px,), 15.5)
     b.fill_tiles("space-platform-foundation")
     b.autowire()
-    b.sim = dict(platform=True, sim="hub", turrets_min=1, expect=[], expect_made=["copper-plate", "steel-plate", "firearm-magazine", "piercing-rounds-magazine"],
+    made = ["copper-plate", "steel-plate", "firearm-magazine", "piercing-rounds-magazine"] if piercing else ["iron-plate", "firearm-magazine"]
+    b.sim = dict(platform=True, sim="hub", turrets_min=1 if piercing else 2, expect=[], expect_made=made,
                  hub_items=[("metallic-asteroid-chunk", 30), ("carbonic-asteroid-chunk", 15), ("oxide-asteroid-chunk", 15)])
     return b
 
@@ -564,4 +570,115 @@ def cryo_row(label, recipe, n, items=("", ""), fluid="", desc=""):
             e["recipe"] = recipe
     b.icons = ["cryogenic-plant", recipe]
     b.sim["feeds"] = [["belt", 0.5, 1.5, items[0], items[1]], ["fluid", -0.5, 8.5, fluid]]
+    return b
+
+
+# ------------------------------------------------------------------ Blaupausen aus dem Repo (mit Test)
+def repo_bp(path, label, desc="", icons=None, **sim):
+    """Vorhandene Blaupause aus dem Repo laden, damit sie wie die eigenen gebaut und simuliert wird."""
+    import os
+    from bp import decode
+    o = decode(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), path)).read().strip())["blueprint"]
+    b = BP(label, desc or o.get("description", ""), icons=icons or [i["signal"]["name"] for i in o.get("icons", [])][:4])
+    b.ents = o["entities"]
+    b.wires = o.get("wires", [])
+    for t in o.get("tiles", []):
+        b.tile(t["name"], t["position"]["x"], t["position"]["y"])
+    b.sim.update(sim)
+    return b
+
+
+def aquilo_starter(label, desc=""):
+    """Josuas Aquilo-Startbasis: Offshore-Pumpe am Ammoniak-Ozean, Heiztürme -> Wärmetauscher -> Turbinen,
+    Ammoniak zu Festbrennstoff/Raketentreibstoff für die Heiztürme, Eisplattformen. Versorgt sich selbst mit Strom."""
+    b = repo_bp("Blueprints/Planets/Aquilo/StarterBases/aquilo_starter_v1.txt", label, desc,
+                icons=["heating-tower", "ice-platform"],
+                sim="craft", planet="aquilo", insert=[["heating-tower", "rocket-fuel", 20]], preheat=600, boot_mw=10, boot_ticks=3000, feeds=[["fluid", -308.5, -76.5, "crude-oil"]],
+                pre_tiles=[(x + 0.5, y + 0.5, "ammoniacal-ocean") for x in range(-332, -317) for y in range(-100, -84)],
+                may_idle={"cryogenic-plant": True, "?": True})
+    return b
+
+
+# ------------------------------------------------------------------ Schiffe: Weltraumwissenschaft groß, Promethium
+def science_platform_big(label, desc=""):
+    """Weltraumwissenschaft im Nauvis-Orbit mit 3 Montagen 3 (5x die kleine Plattform). Alles direkt am Hub."""
+    from designs import science_platform
+    b = BP(label, desc, icons=["space-platform-hub", "space-science-pack", "assembling-machine-3"])
+    hub = b.add("space-platform-hub", 0, 0)
+    for cx, rec in ((-3, "metallic-asteroid-crushing"), (-1, "carbonic-asteroid-crushing"), (3, "oxide-asteroid-crushing")):
+        b.add("crusher", cx, -6.5, N, recipe=rec)
+        b.add("inserter", cx - 0.5, -4.5, S); b.add("inserter", cx + 0.5, -4.5, N)
+    b.add("gun-turret", 1, -6); b.add("inserter", 0.5, -4.5, S); b.add("medium-electric-pole", 1.5, -4.5)
+    # Westen: Sammler, Magazine (nur solange < 20 im Hub), Turm
+    b.add("asteroid-collector", -6.5, -2.5, W); b.add("inserter", -4.5, -2.5, W)
+    b.add("assembling-machine-2", -6.5, 1.5, recipe="firearm-magazine")
+    mag = b.add("inserter", -4.5, 0.5, E, control_behavior={"circuit_enable_disable": True,
+                "circuit_condition": {"first_signal": {"type": "item", "name": "firearm-magazine"}, "constant": 20, "comparator": "<"}})
+    b.wires.append([hub, 1, mag, 1])
+    b.add("inserter", -4.5, 2.5, W)
+    b.add("gun-turret", -6, 4); b.add("inserter", -4.5, 3.5, E)
+    # Osten: Eisen-Ofen, Sammler, Turm
+    b.add("electric-furnace", 6.5, -2.5)
+    b.add("fast-inserter", 4.5, -3.5, W, use_filters=True, filters=[{"index": 1, "name": "iron-ore"}])
+    b.add("fast-inserter", 4.5, -2.5, E)
+    b.add("asteroid-collector", 6.5, 1.5, E); b.add("inserter", 4.5, 1.5, E)
+    b.add("gun-turret", 6, 4); b.add("inserter", 4.5, 3.5, W)
+    # Süden: 3 Montagen 3 für Weltraumwissenschaft
+    for cx, i_in, i_out in ((-3.5, -3.5, -2.5), (-0.5, -1.5, 0.5), (2.5, 1.5, 2.5)):
+        b.add("assembling-machine-3", cx, 6.5, recipe="space-science-pack")
+        b.add("inserter", i_in, 4.5, N); b.add("inserter", i_out, 4.5, S)
+    for px, py in ((-4.5, -4.5), (4.5, -4.5), (-4.5, 4.5), (4.5, 4.5), (-0.5, 4.5)):
+        b.add("medium-electric-pole", px, py)
+    xs = [-9.5, -6.5, -3.5, -0.5, 2.5, 5.5, 8.5]
+    for rows, gap in (((-9.5, -13.5), -11.5), ((-17.5, -21.5), -19.5), ((9.5, 13.5), 11.5), ((17.5, 21.5), 19.5)):
+        _platform_power(b, xs, rows, (-7.5, -0.5, 6.5), gap)
+    b.fill_tiles("space-platform-foundation")
+    b.autowire()
+    b.sim = dict(platform=True, sim="hub", expect=["space-science-pack"], expect_made=["space-science-pack"],
+                 hub_items=[("metallic-asteroid-chunk", 30), ("carbonic-asteroid-chunk", 30), ("oxide-asteroid-chunk", 30)])
+    return b
+
+
+def _fusion_wing(b, ox, oy):
+    """Fusionsreaktor + 2 Generatoren + Kühlung; eine Montage leert Fluorketon-Fässer in den Kreislauf."""
+    def a(name, x, y, *args, **kw):
+        return b.add(name, x + ox, y + oy, *args, **kw)
+    a("fusion-reactor", 0, 0)
+    for gx in (0.5, -2.5):
+        a("fusion-generator", gx, -5.5, N)
+    a("pipe", 1.5, -8.5); a("pipe", -3.5, -8.5)
+    for x in range(-4, 2):
+        a("pipe", x + 0.5, -9.5)
+    a("cryogenic-plant", -0.5, -12.5, N, recipe="fluoroketone-cooling")
+    for x in range(-3, 4):
+        a("pipe", x + 0.5, -15.5)
+    for y in range(-15, -1):
+        a("pipe", 3.5, y + 0.5)
+    a("substation", 5, -6)
+    # Fluorketon-Fässer leeren -> kalte Leitung
+    a("assembling-machine-2", 5.5, -18.5, recipe="empty-fluoroketone-cold-barrel")
+    for x in (5.5, 4.5, 3.5):
+        a("pipe", x, -16.5)
+    a("substation", 9, -18)      # Kisten gibt es auf Plattformen nicht: Fässer und Fusionszellen von Hand einlegen
+
+
+def promethium_ship(label, desc=""):
+    """Late: Schiff zum Zerschmetterten Planeten. 3 Railguns + 4 Geschütztürme (Panzerbrechende) vorne,
+    Fusionskraftwerk im Flügel hinten links (Railguns ziehen bis 10 MW), Sammler holen Promethium-Brocken in den Hub."""
+    from designs import transport_ship
+    turrets = [("gun-turret", -11, -18), ("railgun-turret", -7.5, -19.5), ("gun-turret", -4, -18), ("railgun-turret", 0.5, -19.5),
+               ("gun-turret", 4, -18), ("railgun-turret", 7.5, -19.5), ("gun-turret", 11, -18)]
+    b = transport_ship(label, desc=desc, turrets=turrets, ammo=("piercing-rounds-magazine",), ammo2=("railgun-ammo",),
+                       poles=(-9.5, -1.5, 5.5, 12.5))
+    b.icons = ["railgun-turret", "space-platform-hub", "fusion-reactor"]
+    b.tiles = {}
+    _fusion_wing(b, -18, 41)
+    b.add("substation", -12, 20)        # Verbindung Schiff <-> Fusionsflügel
+    b.fill_tiles("space-platform-foundation")
+    b.wires = []
+    b.autowire()
+    b.sim.update(hub_items=[("metallic-asteroid-chunk", 15), ("carbonic-asteroid-chunk", 15), ("oxide-asteroid-chunk", 15),
+                            ("piercing-rounds-magazine", 200), ("railgun-ammo", 40)],
+                 insert=[["fusion-reactor", "fusion-power-cell", 20], ["assembling-machine-2", "fluoroketone-cold-barrel", 20]],
+                 boot_mw=15, boot_ticks=3000, fusion=True)
     return b
