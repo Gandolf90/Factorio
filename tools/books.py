@@ -13,7 +13,7 @@ D_STATION = ("Endbahnhof mit Wendeschleife am Ende des Doppelgleises: Zug kommt 
 
 START = [
     smelter_column("Steinofen-Schmelze 24 (Eisen/Kupfer)", "stone-furnace", 12,
-                   desc="24 Steinöfen. Mittleres Band: eine Spur Erz, eine Spur Kohle (fließt nach Norden). Platten kommen links und rechts oben raus. Für Kupfer einfach Kupfererz einspeisen."),
+                   desc="24 Steinöfen. Unten zwei Querbänder (fließen nach Osten): oberes = Kohle, unteres = Erz, je ein volles Band links einspeisen. Splitter zweigen ab und sortieren Kohle/Erz auf je eine Spur. Nächste Schmelze direkt rechts daneben setzen, die Querbänder laufen durch. Einspeisung von rechts: Blaupause spiegeln (F). Erz von oben: einfach per Kurve auf das untere Querband. Platten kommen links und rechts oben raus. Für Kupfer einfach Kupfererz einspeisen. Eine Spur Erz (7,5/s) = genau 24 Steinöfen."),
     mining_field("Bergbaufeld 12 Bohrer", 3,
                  desc="12 elektrische Bohrer, Band in der Mitte (Ausgang oben). Kleine Strommasten. Untereinander setzbar."),
     steam_power("Dampfkraftwerk 18 MW", 10,
@@ -43,10 +43,10 @@ START = [
 MITTEL = [
     smelter_column("Stahlofen-Schmelze 24 (Eisen/Kupfer)", "steel-furnace", 12, ins="fast-inserter", pole="medium-electric-pole",
                    belt="fast-transport-belt",
-                   desc="24 Stahlöfen, schnelle Greifarme, Mittelmasten, rotes Band. Mittleres Band: eine Spur Erz (15/s = genau 24 Stahlöfen), eine Spur Kohle. Für mehr einfach nebeneinander setzen."),
+                   desc="24 Stahlöfen, schnelle Greifarme, Mittelmasten, rotes Band. Unten zwei Querbänder (fließen nach Osten): oberes = Kohle, unteres = Erz, je ein volles Band links einspeisen. Splitter zweigen ab und sortieren Kohle/Erz auf je eine Spur. Nächste Schmelze direkt rechts daneben setzen, die Querbänder laufen durch. Einspeisung von rechts: Blaupause spiegeln (F). Erz von oben: einfach per Kurve auf das untere Querband. Eine Spur Erz (15/s) = genau 24 Stahlöfen."),
     smelter_column("Stahl-Schmelze 24", "steel-furnace", 12, ins="fast-inserter", pole="medium-electric-pole",
                    lane2="iron-plate", product="steel-plate", belt="fast-transport-belt",
-                   desc="Eisenplatten + Kohle auf das mittlere rote Band, Stahl kommt außen raus. Eine volle Spur Eisenplatten (15/s) reicht für 24 Stahlöfen."),
+                   desc="Unten zwei Querbänder (fließen nach Osten): oberes = Kohle, unteres = Eisenplatten, je ein volles Band links einspeisen. Splitter zweigen ab und sortieren Kohle/Eisenplatten auf je eine Spur. Nächste Schmelze direkt rechts daneben setzen, die Querbänder laufen durch. Einspeisung von rechts: Blaupause spiegeln (F). Eisenplatten von oben: einfach per Kurve auf das untere Querband. Stahl kommt außen raus. Eine volle Spur Eisenplatten (15/s) reicht für 24 Stahlöfen."),
     mining_field("Bergbaufeld 24 Bohrer", 6, pole="medium-electric-pole",
                  desc="24 elektrische Bohrer, Band in der Mitte (Ausgang oben), Mittelmasten."),
     solar_block("Solarfeld 18x18 (24 Panels / 26 Akkus)",
@@ -350,7 +350,7 @@ MITTEL += [
     chem_items_fluid("Festbrennstoff aus Petroleum (4 Chemiewerke)", "solid-fuel-from-petroleum-gas", 4, "petroleum-gas", out_item="solid-fuel",
                      desc="Petroleum ins Rohr oben, Festbrennstoff aufs untere Band. Lohnt, wenn Petroleum übrig ist (sonst aus Leichtöl)."),
     smelter_column("Steinziegel (8 Steinöfen)", "stone-furnace", 4, lane2="stone", product="stone-brick",
-                   desc="Mittelband: Kohle + Stein, Ziegel kommen auf die Außenbänder. Für Mauern, Beton und Vulcanus-Beton."),
+                   desc="Unten zwei Querbänder (nach Osten): oberes = Kohle, unteres = Stein, je ein volles Band links einspeisen. Splitter sortieren auf je eine Spur, nächste Schmelze rechts daneben setzen. Von rechts: spiegeln (F). Ziegel kommen auf die Außenbänder. Für Mauern, Beton und Vulcanus-Beton."),
     fluid_assembly("Beton (4 Montagen)", "concrete", 4, items=("stone-brick", "iron-ore"), fluid="water", machine="assembling-machine-2", belt="transport-belt",
                    desc="Steinziegel + Eisenerz aufs untere Band, Wasser ins Rohr. Beton aufs obere Band (schnelleres Laufen, Bodenbelag)."),
     assembly("Landfüllung (4 Montagen)", [[("landfill", "C")] * 4], A=("stone", "stone"),

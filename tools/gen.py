@@ -34,7 +34,7 @@ def test_entry(bp):
     """Ein Test pro Variante (bp.variants = [(Name, sim-Zusatz)]), sonst einer."""
     out = []
     for suffix, extra in (getattr(bp, "variants", None) or [("", {})]):
-        t = _test_entry(bp, extra)
+        t = _test_entry(getattr(bp, "test_bp", bp), extra)
         if suffix: t["name"] += " – " + suffix
         out.append(t)
     return out

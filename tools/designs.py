@@ -29,9 +29,39 @@ def smelter_column(label, furnace, n, ins="inserter", pole="small-electric-pole"
         else:
             if k % 3 == 0 or k == n - 1:
                 b.add(pole, 1.5, py); b.add(pole, 9.5, py)
+    _smelter_head(b, belt)
     b.autowire()
-    b.sim = dict(anchor=(furnace, 3, -1), power=True, sim="smelter", in_x=5.5, in_y=-0.5, lane1=lane1, lane2=lane2, product=product)
+    b.sim = dict(power=True, sim="smelter", product=product,
+                 feeds=[["belt", 0.5, 2.5, lane1, lane1], ["belt", 0.5, 5.5, lane2, lane2]])
+    b.test_bp = _tiled(b, 2, 11)   # Test: zwei Schmelzen nebeneinander, Querbänder laufen durch
+    b.test_bp.sim = b.sim
     return b
+
+
+def _smelter_head(b, belt):
+    """Kopf unter der Schmelze (11 breit): Kohle-Querband y=2.5, Erz-Querband y=5.5, beide nach Osten und
+    durchgehend, damit die nächste Schmelze rechts anschließt. Je ein Splitter zweigt ab; Kohle kommt von
+    Westen, Erz von Osten seitlich auf das Mittelband -> je eine Spur."""
+    tier = belt.replace("transport-belt", "")
+    spl, ug = tier + "splitter", tier + "underground-belt"
+    for x in range(11):
+        if x != 2: b.add(belt, x + 0.5, 2.5, E)   # Kohle
+        if x != 6: b.add(belt, x + 0.5, 5.5, E)   # Erz
+    b.add(spl, 2.5, 2, E); b.add(belt, 3.5, 1.5, N); b.add(belt, 3.5, 0.5, E); b.add(belt, 4.5, 0.5, E)
+    b.add(spl, 6.5, 5, E); b.add(belt, 7.5, 4.5, N)
+    b.add(ug, 7.5, 3.5, N, type="input"); b.add(ug, 7.5, 1.5, N, type="output")   # unter dem Kohleband durch
+    b.add(belt, 7.5, 0.5, W); b.add(belt, 6.5, 0.5, W)
+    b.add(belt, 5.5, 0.5, N)                       # Seitlich beladen: links Kohle, rechts Erz
+
+
+def _tiled(b, k, dx):
+    t = BP(b.label, b.desc, icons=b.icons)
+    for i in range(k):
+        for e in b.ents:
+            kw = {a: v for a, v in e.items() if a not in ("entity_number", "name", "position", "direction")}
+            t.add(e["name"], e["position"]["x"] + i * dx, e["position"]["y"], e.get("direction", 0), **kw)
+    t.autowire()
+    return t
 
 
 def electric_smelter(label, n, desc=""):

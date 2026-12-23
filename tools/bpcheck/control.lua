@@ -384,7 +384,7 @@ local function step(i, r, tick)
       end
     end
   end
-  if t.sim == "smelter" and r.ok then
+  if t.sim == "smelter" and t.in_x and r.ok then
     for _,b in pairs(r.s.find_entities_filtered{type="transport-belt"}) do
       if math.abs(b.position.x - (t.in_x + r.off.x)) < 0.01 and math.abs(b.position.y - (t.in_y + r.off.y)) < 0.01 then
         local l1, l2 = b.get_transport_line(1), b.get_transport_line(2)
