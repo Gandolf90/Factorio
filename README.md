@@ -51,9 +51,28 @@ Blueprints/
 
 ## 📚 Blaupausen-Bücher (nach Thema)
 
-Fertige Bücher unter [`Blueprints/Books/`](Blueprints/Books/README.md), ein Buch pro Thema: Züge, Wissenschaft, Schaltkreise, Schmelzen/Bergbau, Energie, Öl, Zwischenprodukte, Logistik, Militär, Module, Raumschiffe und je ein Buch für Vulcanus, Fulgora, Gleba, Aquilo. Innerhalb eines Buchs von früh nach spät sortiert.
-Sie werden mit `tools/gen.py` erzeugt und mit `tools/check.sh` im echten Factorio geprüft. Server-Version und Mods stehen in [`SERVER.md`](SERVER.md).
+Fertige Bücher unter [`Blueprints/Books/`](Blueprints/Books/README.md) – **165 Blaupausen in 15 Büchern**, alle im echten Factorio (Headless, gleiche Version wie der Server) gebaut und 150 s lang laufen gelassen:
+
+| Buch | Inhalt |
+|---|---|
+| Züge | Doppelgleis, Kurve, Kreuzungen, Wartebereich, End- und Durchgangsbahnhöfe, Flüssigkeitsbahnhöfe |
+| Wissenschaft | rot bis gelb, Planeten-Wissenschaften, Promethium-Wissenschaft (Biter-Eier + Orbit-Plattform) |
+| Schaltkreise | grün, rot, blau bis Quantenprozessoren |
+| Schmelzen und Bergbau | Stein-/Stahl-/Elektroöfen, Bergbaufelder |
+| Energie | Dampf, Solar, Atomkraft mit Uran-Kette, Kernbrennstoff, Fusion |
+| Öl und Chemie | Pumpjacks, Raffinerie, Kohleverflüssigung, Kunststoff, Schwefel, Säure, Batterien, Brennstoffe |
+| Zwischenprodukte | Motoren, Leichtbauteile, Roboterrahmen, Ziegel, Beton, Landfüllung |
+| Logistik | Balancer, Main-Bus, Roboport-Raster |
+| Militär | Verteidigung, Artillerie, alle Munition (Sprengstoff bis Railgun), Kapseln, Granaten |
+| Module | Module 1–3, Qualität, Raketensilo |
+| Raumschiffe | Orbit-Wissenschaft, Start-, Transport-, Munitions- und Promethium-Schiff, Schiffe aus dem Repo |
+| Vulcanus, Fulgora, Gleba, Aquilo | je ein Buch mit den Linien des Planeten (Aquilo alles beheizt) |
+
+Innerhalb eines Buchs von früh nach spät sortiert. [`alle-buecher.txt`](Blueprints/Books/alle-buecher.txt) enthält alles in einem Buch.
+Erzeugt mit `tools/gen.py`, geprüft mit `tools/check.sh`. Server-Version und Mods stehen in [`SERVER.md`](SERVER.md).
 Aktualisieren: Skill `factorio-repo-update` (`.claude/skills/`) bzw. `tools/server_stand.sh` → `tools/gen.py` → `tools/check.sh`.
+
+**Gut zu wissen (Factorio 2.1, gemessen):** Raumplattformen sind ein einziges Stromnetz (keine Masten nötig). Asteroiden- und Promethium-Brocken stapeln nur bis 1 – der Hub (59 Plätze) läuft schnell voll, deshalb begrenzen die Schiffe hier per Schaltung, was die Sammler holen. Auf Aquilo friert ohne Wärme alles ein.
 
 ---
 
