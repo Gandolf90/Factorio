@@ -270,6 +270,27 @@ def science_platform(label, desc=""):
     return b
 
 
+def _chunk_limit(b, n=10, x=-7, y=-0.5):
+    """Brocken stapeln nur bis 1: ohne Grenze stopft der Sammler den Hub voll und für Munition ist kein Platz mehr.
+    Konstante (-n je Sorte) + Hub-Inhalt -> Entscheider "jedes < 0 -> jedes = 1" -> Sammler setzt daraus seine Filter."""
+    hub = next(e for e in b.ents if e["name"] == "space-platform-hub")
+    hub.setdefault("control_behavior", {})["read_contents"] = True
+    cols = [e for e in b.ents if e["name"] == "asteroid-collector" and "promethium" not in str(e.get("chunk-filter"))]
+    for col in cols:
+        col["control_behavior"] = {"circuit_set_filters": True}
+    chunks = [c + "-asteroid-chunk" for c in ("metallic", "carbonic", "oxide")]
+    k = b.add("constant-combinator", x + 1.5, y, control_behavior={"sections": {"sections": [{"index": 1, "filters": [
+        {"index": i + 1, "name": c, "quality": "normal", "comparator": "=", "count": -n} for i, c in enumerate(chunks)]}]}})
+    each = {"type": "virtual", "name": "signal-each"}
+    d = b.add("decider-combinator", x, y, E, control_behavior={"decider_conditions": {
+        "conditions": [{"first_signal": each, "constant": 0, "comparator": "<"}],
+        "outputs": [{"signal": each, "copy_count_from_input": False}]}})
+    b.wires += [[hub["entity_number"], 1, d, 1], [k, 1, d, 1]] + [[d, 3, c["entity_number"], 1] for c in cols]
+    for e in b.ents:     # Greifarme mit Schaltbedingung (Promethium-Lager) an den Hub hängen
+        if e.get("control_behavior", {}).get("circuit_enabled"):
+            b.wires.append([hub["entity_number"], 1, e["entity_number"], 1])
+
+
 def transport_ship(label, rockets=False, desc="", turrets=None, ammo=("firearm-magazine", "piercing-rounds-magazine"), ammo2=None, poles=(-8.5, -0.5, 8.5)):
     """Transportschiff mit 2 Triebwerken, Treibstoff/Oxidator aus Asteroiden, Türme vorne an einem Munitionsband.
     Hub-zentriert: alle Maschinen nehmen/geben direkt am Hub."""
@@ -350,6 +371,7 @@ def transport_ship(label, rockets=False, desc="", turrets=None, ammo=("firearm-m
         _platform_power(b, side_xs, (13.5, 17.5), (px,), 15.5)
     b.fill_tiles("space-platform-foundation")
     b.autowire()
+    _chunk_limit(b)
     items = [("metallic-asteroid-chunk", 15), ("carbonic-asteroid-chunk", 15), ("oxide-asteroid-chunk", 15), ("firearm-magazine", 200)]
     if rockets:
         items.append(("rocket", 100))

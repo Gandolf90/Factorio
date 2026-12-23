@@ -83,6 +83,7 @@ Datei: [`05-Energie/buch.txt`](05-Energie/buch.txt)
 - **Uranverarbeitung (10 Zentrifugen)** ([einzeln](05-Energie/05-uranverarbeitung-10-zentrifugen.txt)) – Uranerz aufs obere Band, U-235 und U-238 kommen gemischt aufs zweite Band (fließt nach Osten). Danach per Filter-Greifarm/Splitter trennen.
 - **Kovarex-Anreicherung (4 Zentrifugen)** ([einzeln](05-Energie/06-kovarex-anreicherung-4-zentrifugen.txt)) – Band 1: U-235 + U-238 (zum Anfahren 40 U-235 je Zentrifuge). Ergebnis aufs zweite Band. Langsam (60 s je Durchgang), aber jeder Durchgang bringt +1 U-235.
 - **Uran-Brennstäbe (2 Montagen)** ([einzeln](05-Energie/07-uran-brennstaebe-2-montagen.txt)) – Band 1: Eisen + U-235, Band 2: U-238. Brennstäbe aufs dritte Band. Reicht für viele Kraftwerke: ein 2x2 braucht nur 1 Brennstab alle 50 s.
+- **Repo-Schiff Aquilo-Schiff mit Atomkraft** ([einzeln](05-Energie/08-repo-schiff-aquilo-schiff-mit-atomkraft.txt)) – 
 
 ## Öl und Chemie
 
@@ -165,11 +166,14 @@ Datei: [`11-Raumschiffe/buch.txt`](11-Raumschiffe/buch.txt)
 - **Weltraumwissenschaft groß (3 Montagen 3)** ([einzeln](11-Raumschiffe/04-weltraumwissenschaft-gross-3-montagen-3.txt)) – Bleibt im Nauvis-Orbit. Am Hub ausrichten. Wie die Orbit-Plattform, aber mit 3 Montagen 3 (gut 5x so viel Weltraumwissenschaft), eigenem Eisen-Ofen, 2 Sammlern und 3 Geschütztürmen. Magazine fertigt sie selbst (max. 20 im Hub).
 - **Transportschiff (innere Planeten)** ([einzeln](11-Raumschiffe/05-transportschiff-innere-planeten.txt)) – Für Nauvis <-> Vulcanus / Gleba / Fulgora. Am Hub ausrichten. Treibstoff + Oxidator aus Asteroiden, Wasser aus Eis. Munition per Hub-Anforderung (Magazine/Panzerbrechende) – ein Filter-Greifarm legt sie auf das Turmband.
 - **Late-Transporter mit Raketentürmen** ([einzeln](11-Raumschiffe/06-late-transporter-mit-raketentuermen.txt)) – Wie das Transportschiff, zusätzlich drei Raketentürme vorne (für Fulgora/Aquilo-Routen mit großen Asteroiden). Raketen + Magazine per Hub-Anforderung.
-- **Promethium-Schiff (Railguns + Fusion)** ([einzeln](11-Raumschiffe/07-promethium-schiff-railguns-fusion.txt)) – Late-Schiff für den Flug zum Zerschmetterten Planeten. Am Hub ausrichten. Vorne 3 Railguns (große/riesige Asteroiden) und 4 Geschütztürme (Panzerbrechende) am Turmband: Filter-Greifarme legen Panzerbrechende und Railgun-Munition aus dem Hub auf je eine Bandspur. Strom: Fusionsflügel hinten links (Reaktor + 2 Generatoren, Kühlung in der Kryo-Anlage). Kisten gibt es auf Plattformen nicht: Fusionszellen von Hand in den Reaktor (ein Stapel reicht lange), zum ersten Füllen kalte Fluorketon-Fässer von Hand in die Montage oben (sie leert sie in den Kreislauf, der danach geschlossen bleibt; leere Fässer rausnehmen). Zum ersten Anfahren braucht der Reaktor 10 MW: Akkus oder die Solarpanels plus Geduld. Promethium-Brocken sammeln die Sammler in den Hub – für mehr Platz Frachtbuchten anbauen.
-- **Titan L** – übernommen aus [`Blueprints/Spaceships/LateGame/transport_planets_exept_aquilo.txt`](../../Blueprints/Spaceships/LateGame/transport_planets_exept_aquilo.txt)
-- **Dune Messiah - No Stacking** – übernommen aus [`Blueprints/Spaceships/LateGame/aquilo_new.txt`](../../Blueprints/Spaceships/LateGame/aquilo_new.txt)
-- **[planet=aquilo]Aquilo Ship[planet=aquilo]** – übernommen aus [`Blueprints/Spaceships/LateGame/aquilo_nuclear_v1.txt`](../../Blueprints/Spaceships/LateGame/aquilo_nuclear_v1.txt)
-- **Repo-Plattform Weltraumwissenschaft** ([einzeln](11-Raumschiffe/11-repo-plattform-weltraumwissenschaft.txt)) – 
+- **Promethium-Schiff (Railguns + Fusion)** ([einzeln](11-Raumschiffe/07-promethium-schiff-railguns-fusion.txt)) – Late-Schiff für den Flug zum Zerschmetterten Planeten. Am Hub ausrichten. Baut auf dem Munitionsschiff auf: macht Panzerbrechende selbst aus Asteroiden. Vorne 3 Geschütztürme und 3 Railguns am Turmband; Railgun-Munition legt ein Filter-Greifarm aus dem Hub auf die zweite Bandspur (per Hub-Anforderung nachliefern lassen). Promethium: 3 Sammler im Westflügel holen nur Promethium-Brocken aufs Schlangenband (474 Felder Turbo-Band, gut 3700 Brocken). Brocken stapeln nur bis 1, deshalb lässt ein Greifarm höchstens 10 in den Hub; über Nauvis wirft der Hub sie ab und das Band rückt nach. Der Sammler am Kern holt nur Brocken, von denen im Hub weniger als 10 liegen (Schaltung links am Hub), so bleibt Platz für Munition. Strom: Fusionsflügel hinten links (Reaktor + 2 Generatoren, Kühlung in der Kryo-Anlage). Eine Fusionszelle hält etwa 67 Minuten, ein Stapel (50) also gut 2 Tage: von Hand in den Reaktor. Zum ersten Füllen kalte Fluorketon-Fässer von Hand in die Montage oben (sie leert sie in den Kreislauf, der danach geschlossen bleibt). Zum ersten Anfahren braucht der Reaktor 10 MW: die Solarpanels plus Geduld. Strommasten braucht es auf Plattformen in 2.1 nicht.
+- **Repo-Schiff Titan L (alle Planeten außer Aquilo)** ([einzeln](11-Raumschiffe/08-repo-schiff-titan-l-alle-planeten-ausser-aquilo.txt)) – V 1.1
+- **Repo-Schiff Dune Messiah (Aquilo)** ([einzeln](11-Raumschiffe/09-repo-schiff-dune-messiah-aquilo.txt)) – To kickstart the reactor remove the foundries and place solar panels. Wait until theres enough water.
+
+by AVADII
+
+[this version has no belt stacking and only level 2 modules]
+- **Repo-Plattform Weltraumwissenschaft** ([einzeln](11-Raumschiffe/10-repo-plattform-weltraumwissenschaft.txt)) – 
 
 ## Vulcanus
 

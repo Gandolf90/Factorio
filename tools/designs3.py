@@ -1,5 +1,6 @@
 """Züge (Kreuzungen, Abzweig, Wartebereich, Durchgangs-/Flüssigkeitsbahnhof), Atomkraft, Verteidigung, Module, Raketensilo."""
 from bp import BP, Rail, N, E, S, W, SIZE
+from designs import _chunk_limit
 
 MP_ = "medium-electric-pole"
 
@@ -438,6 +439,7 @@ def ammo_ship(label, desc="", piercing=True):
         _platform_power(b, side_xs, (13.5, 17.5), (px,), 15.5)
     b.fill_tiles("space-platform-foundation")
     b.autowire()
+    _chunk_limit(b)
     made = ["copper-plate", "steel-plate", "firearm-magazine", "piercing-rounds-magazine"] if piercing else ["iron-plate", "firearm-magazine"]
     b.sim = dict(platform=True, sim="hub", turrets_min=1 if piercing else 4, expect=[], expect_made=made,
                  hub_items=[("metallic-asteroid-chunk", 30), ("carbonic-asteroid-chunk", 15), ("oxide-asteroid-chunk", 15)])
@@ -638,25 +640,64 @@ def _fusion_wing(b, ox, oy):
     a("substation", 9, -18)      # Kisten gibt es auf Plattformen nicht: Fässer und Fusionszellen von Hand einlegen
 
 
+def _promethium_wing(b, x0=-44.5, x1=-14.5, y0=-13.5, rows=15, hub_x=-5.5, hub_y=0.5):
+    """Promethium-Speicher: Brocken stapeln nur bis 1 und der Hub hat 59 Plätze, deshalb ein Schlangenband
+    (rows Reihen von x0 bis x1, Turbo-Band) als Lager. 3 Sammler im Westen holen nur Promethium; die letzte Reihe
+    läuft bis zum Hub, ein Greifarm legt nach, sobald der Hub Platz hat (z. B. wenn er über Nauvis abwirft)."""
+    T = "turbo-transport-belt"
+    for k in range(rows):
+        y = y0 + k
+        east = k % 2 == 0
+        xs = [x0 + i for i in range(int(x1 - x0) + 1)]
+        last = k == rows - 1
+        if last:
+            xs = [x0 + i for i in range(int(hub_x - x0) + 1)]
+        for x in xs:
+            end = (x == x1 if east else x == x0) and not last
+            b.add(T, x, y, S if end else (E if east else W))
+    b.add("bulk-inserter", hub_x + 1, hub_y, W,           # Band -> Hub, nur bis 10 Brocken im Hub (Rest wartet auf dem Band)
+          control_behavior={"circuit_enabled": True, "circuit_condition": {
+              "first_signal": {"name": "promethium-asteroid-chunk"}, "constant": 10, "comparator": "<"}})
+    for cy in (y0 + 1, y0 + 7, y0 + 13):                 # Sammler nur für Promethium, Greifarm aufs Band
+        b.add("asteroid-collector", x0 - 3, cy, W, **{"chunk-filter": [{"index": 1, "name": "promethium-asteroid-chunk"}]})
+        b.add("inserter", x0 - 1, cy, W)
+    return rows * (int(x1 - x0) + 1)
+
+
 def promethium_ship(label, desc=""):
-    """Late: Schiff zum Zerschmetterten Planeten. 3 Railguns + 4 Geschütztürme (Panzerbrechende) vorne,
-    Fusionskraftwerk im Flügel hinten links (Railguns ziehen bis 10 MW), Sammler holen Promethium-Brocken in den Hub."""
-    from designs import transport_ship
-    turrets = [("gun-turret", -11, -18), ("railgun-turret", -7.5, -19.5), ("gun-turret", -4, -18), ("railgun-turret", 0.5, -19.5),
-               ("gun-turret", 4, -18), ("railgun-turret", 7.5, -19.5), ("gun-turret", 11, -18)]
-    b = transport_ship(label, desc=desc, turrets=turrets, ammo=("piercing-rounds-magazine",), ammo2=("railgun-ammo",),
-                       poles=(-9.5, -1.5, 5.5, 12.5))
-    b.icons = ["railgun-turret", "space-platform-hub", "fusion-reactor"]
-    b.tiles = {}
+    """Late: Schiff zum Zerschmetterten Planeten, gebaut auf dem Munitionsschiff (macht Panzerbrechende selbst).
+    Vorne 3 Geschütztürme (Osten) und 3 Railguns (Westen); Railgun-Munition legt ein Filter-Greifarm aus dem Hub auf
+    die zweite Spur des Turmbands. Promethium-Lager als Schlangenband im Westflügel, Fusionskraftwerk hinten links."""
+    b = ammo_ship(label, desc, piercing=True)
+    b.icons = ["railgun-turret", "space-platform-hub", "promethium-asteroid-chunk"]
+    drop = {("gun-turret", None), ("inserter", -16.5), ("medium-electric-pole", -16.5), ("medium-electric-pole", -4.5, -1.5),
+            ("solar-panel", -9.5, -0.5), ("solar-panel", -13.5, -0.5)}
+    def gone(e):
+        x, y = e["position"]["x"], e["position"]["y"]
+        return (e["name"], None) in drop or (e["name"], y) in drop or (e["name"], y, x) in drop
+    b.ents = [e for e in b.ents if not gone(e) and e["name"] not in ("constant-combinator", "decider-combinator")]       # Plattformen sind in 2.1 ein Stromnetz, Masten sind nicht nötig
+    for i, e in enumerate(b.ents):
+        e["entity_number"] = i + 1
+        if e["name"] == "asteroid-collector":   # Sammler am Kern nur normale Brocken, sonst verstopft Promethium den Hub
+            e["chunk-filter"] = [{"index": k + 1, "name": c + "-asteroid-chunk"} for k, c in enumerate(("metallic", "carbonic", "oxide"))]
+    for tx in (2, 6, 10):
+        b.add("gun-turret", tx, -18); b.add("inserter", tx - 0.5, -16.5, S)
+    for tx in (-3.5, -7.5, -11.5):
+        b.add("railgun-turret", tx, -19.5); b.add("inserter", tx, -16.5, S)
+    b.add("fast-inserter", -1.5, -4.5, S, use_filters=True, filters=[{"index": 1, "name": "railgun-ammo"}])   # Hub -> Band
+    for y in range(-6, -16, -1):
+        b.add("transport-belt", -1.5, y + 0.5, N)      # seitlich aufs Turmband = eigene Spur
+    _promethium_wing(b)
     _fusion_wing(b, -18, 41)
-    b.add("substation", -12, 20)        # Verbindung Schiff <-> Fusionsflügel
+    b.tiles = {}
     b.fill_tiles("space-platform-foundation")
     b.wires = []
     b.autowire()
-    b.sim.update(hub_items=[("metallic-asteroid-chunk", 15), ("carbonic-asteroid-chunk", 15), ("oxide-asteroid-chunk", 15),
-                            ("piercing-rounds-magazine", 200), ("railgun-ammo", 40)],
+    _chunk_limit(b)
+    b.sim.update(hub_items=[(c + "-asteroid-chunk", 10) for c in ("metallic", "carbonic", "oxide")] + [("railgun-ammo", 40)],
                  insert=[["fusion-reactor", "fusion-power-cell", 20], ["assembling-machine-2", "fluoroketone-cold-barrel", 20]],
-                 boot_mw=15, boot_ticks=3000, fusion=True)
+                 feeds=[["belt", -44.5, -13.5, "promethium-asteroid-chunk", "promethium-asteroid-chunk"]],
+                 expect=["promethium-asteroid-chunk"], turrets_min=4, boot_mw=15, boot_ticks=3000, fusion=True)
     return b
 
 
@@ -847,7 +888,7 @@ def aquilo_row(label, machine, recipe, n, top_items=("", ""), top_ins=(), fluids
 def repo_ship(path, label, desc="", **sim):
     """Schiff aus dem Repo mit Plattform-Test: Asteroiden-Brocken und Munition in den Hub, dann müssen die Triebwerke
     Treibstoff bekommen und mindestens ein Turm Munition."""
-    sim = dict(dict(turrets_min=1), **sim)
+    sim = dict(dict(turrets_min=1, slow_start=True, expect_made=["firearm-magazine"]), **sim)
     return repo_bp(path, label, desc, platform=True, sim="hub", expect=[], **sim,
                    hub_items=[("metallic-asteroid-chunk", 30), ("carbonic-asteroid-chunk", 30), ("oxide-asteroid-chunk", 30),
                               ("firearm-magazine", 200), ("piercing-rounds-magazine", 200), ("rocket", 100), ("explosive-rocket", 100)])

@@ -37,3 +37,10 @@ Repo: https://gitlab.koenig.host/Josua/factorio (Branch `main`). **Jede Commit-M
 - Weitere Test-Optionen (bpcheck): `insert=[[gebäude, item, n]]`, `boot_mw`/`boot_ticks` (Fremdstrom nur zum Anfahren), `preheat` (Wärmeteile vorheizen), `may_idle` (Rezepte, die untätig sein dürfen), `sinks` (Ausgänge leeren und zählen, Balancer-Test), `fusion=True` (Fusion auf Schiffen prüfen).
 - Asteroidensammler: vordere Reihe und 3 Felder davor müssen leerer Weltraum sein. Triebwerke: hinter ihnen 90 Felder frei. `fill_tiles` beachtet das.
 - Chemiewerk/Triebwerk-Anschlüsse: Treibstoff und Oxidator dürfen sich nirgends berühren (auch nicht über Nachbar-Triebwerke) – im Zweifel Unterflurrohr.
+
+## Plattformen (2.1, gemessen 23.12.2026)
+- Eine Plattform ist ein einziges Stromnetz, Strommasten sind nicht nötig (Repo-Schiffe haben keine).
+- Asteroiden-Brocken und Promethium stapeln nur bis 1, der Hub hat 59 Plätze. Hub-Schiffe bekommen `_chunk_limit(b)` (designs.py): Konstante + Entscheider setzen die Sammler-Filter, höchstens ~10 je Sorte im Hub.
+- Sammler-Filter in der Blaupause: `"chunk-filter": [{"index": 1, "name": "promethium-asteroid-chunk"}]`; per Schaltung: `control_behavior={"circuit_set_filters": True}`.
+- Promethium-Lager: Schlangenband `_promethium_wing` (designs3.py).
+- Repo-Schiffe testen: `repo_ship(..., insert=REPO_SHIP_FILL, fluid_in=[("heat-exchanger","water",200)], preheat=600, boot_mw=20)`; `slow_start` lässt die Triebwerke aus (Kaltstart dauert länger als der Test).

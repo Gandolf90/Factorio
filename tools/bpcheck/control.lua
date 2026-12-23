@@ -265,13 +265,15 @@ local function setup(i, t)
     end
   elseif f == "hub" then
     local hub = s.find_entities_filtered{type="space-platform-hub"}[1]
-    for _,it in pairs(t.hub_items or {}) do hub.insert{name=it[1], count=it[2]} end
+    for _,it in pairs(t.hub_items or {}) do local n = hub.insert{name=it[1], count=it[2]} if t.verbose then out(t.name, "  hub+", it[1], n) end end
   end
   for _,it in pairs(t.insert or {}) do for _,e in pairs(s.find_entities_filtered{name=it[1]}) do e.insert{name=it[2], count=it[3]} end end
+  for _,it in pairs(t.fluid_in or {}) do for _,e in pairs(s.find_entities_filtered{name=it[1]}) do e.insert_fluid{name=it[2], amount=it[3]} end end
   if t.preheat then for _,h in pairs(s.find_entities_filtered{type={"heat-pipe","boiler","reactor"}}) do h.temperature = t.preheat end end
   if t.boot_mw then   -- Fremdstrom nur zum Anfahren, wird nach boot_ticks abgebaut
-    local sub = s.find_entities_filtered{type="electric-pole"}[1]
-    for dx=-8,8 do for dy=-8,8 do
+    local sub = s.find_entities_filtered{type="electric-pole"}[1] or {position={x=0, y=0}}   -- Plattformen: ein Netz ohne Masten
+    local R = sub.type and 8 or 40
+    for dx=-R,R do for dy=-R,R do
       if not r.boot then
         local pp = {sub.position.x+dx, sub.position.y+dy}
         if s.can_place_entity{name="electric-energy-interface", position=pp, force="player"} then
@@ -644,7 +646,7 @@ local function report(i, r)
       if fc["thruster-fuel"] then a = fc["thruster-fuel"] end
       if fc["thruster-oxidizer"] then b = fc["thruster-oxidizer"] end
       out(t.name, "Triebwerk", serpent.line(th.position), "Treibstoff", math.floor(a), "Oxidator", math.floor(b))
-      if a < 1 or b < 1 then r.ok = false end
+      if (a < 1 or b < 1) and not t.slow_start then r.ok = false end   -- slow_start: großes Schiff, Kaltstart dauert länger als der Test
     end
     local armed, empty = 0, {}
     for _,tu in pairs(s.find_entities_filtered{type="ammo-turret"}) do

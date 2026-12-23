@@ -133,6 +133,9 @@ MITTEL = [
                         "Munition per Hub-Anforderung (Magazine/Panzerbrechende) – ein Filter-Greifarm legt sie auf das Turmband."),
 ]
 
+# Testschiffe stehen im Orbit, dort fliegen kaum Asteroiden: Brocken direkt in die Sammler, Brennstäbe in die Reaktoren.
+REPO_SHIP_FILL = [("nuclear-reactor", "uranium-fuel-cell", 10)] + [("asteroid-collector", c + "-asteroid-chunk", 20) for c in ("metallic", "carbonic", "oxide")]
+
 LATE = [
     nuclear_2x2("Atomkraftwerk 2x2 (480 MW)", 12,
                 desc="4 Reaktoren (480 MW), 48 Wärmetauscher, 96 Turbinen. Links und rechts außen ans Wasser stellen (4 Offshore-Pumpen). "
@@ -303,14 +306,17 @@ LATE = [
     transport_ship("Late-Transporter mit Raketentürmen", rockets=True,
                    desc="Wie das Transportschiff, zusätzlich drei Raketentürme vorne (für Fulgora/Aquilo-Routen mit großen Asteroiden). Raketen + Magazine per Hub-Anforderung."),
     promethium_ship("Promethium-Schiff (Railguns + Fusion)",
-                    desc="Late-Schiff für den Flug zum Zerschmetterten Planeten. Am Hub ausrichten. Vorne 3 Railguns (große/riesige Asteroiden) und 4 Geschütztürme "
-                         "(Panzerbrechende) am Turmband: Filter-Greifarme legen Panzerbrechende und Railgun-Munition aus dem Hub auf je eine Bandspur. "
-                         "Strom: Fusionsflügel hinten links (Reaktor + 2 Generatoren, Kühlung in der Kryo-Anlage). Kisten gibt es auf Plattformen nicht: Fusionszellen von Hand in den Reaktor (ein Stapel reicht lange), "
-                         "zum ersten Füllen kalte Fluorketon-Fässer von Hand in die Montage oben (sie leert sie in den Kreislauf, der danach geschlossen bleibt; leere Fässer rausnehmen). "
-                         "Zum ersten Anfahren braucht der Reaktor 10 MW: Akkus oder die Solarpanels plus Geduld. Promethium-Brocken sammeln die Sammler in den Hub – für mehr Platz Frachtbuchten anbauen."),
-    "Blueprints/Spaceships/LateGame/transport_planets_exept_aquilo.txt",
-    "Blueprints/Spaceships/LateGame/aquilo_new.txt",
-    "Blueprints/Spaceships/LateGame/aquilo_nuclear_v1.txt",
+                    desc="Late-Schiff für den Flug zum Zerschmetterten Planeten. Am Hub ausrichten. Baut auf dem Munitionsschiff auf: macht Panzerbrechende selbst aus Asteroiden. "
+                         "Vorne 3 Geschütztürme und 3 Railguns am Turmband; Railgun-Munition legt ein Filter-Greifarm aus dem Hub auf die zweite Bandspur (per Hub-Anforderung nachliefern lassen). "
+                         "Promethium: 3 Sammler im Westflügel holen nur Promethium-Brocken aufs Schlangenband (474 Felder Turbo-Band, gut 3700 Brocken). "
+                         "Brocken stapeln nur bis 1, deshalb lässt ein Greifarm höchstens 10 in den Hub; über Nauvis wirft der Hub sie ab und das Band rückt nach. "
+                         "Der Sammler am Kern holt nur Brocken, von denen im Hub weniger als 10 liegen (Schaltung links am Hub), so bleibt Platz für Munition. "
+                         "Strom: Fusionsflügel hinten links (Reaktor + 2 Generatoren, Kühlung in der Kryo-Anlage). Eine Fusionszelle hält etwa 67 Minuten, ein Stapel (50) also gut 2 Tage: von Hand in den Reaktor. "
+                         "Zum ersten Füllen kalte Fluorketon-Fässer von Hand in die Montage oben (sie leert sie in den Kreislauf, der danach geschlossen bleibt). "
+                         "Zum ersten Anfahren braucht der Reaktor 10 MW: die Solarpanels plus Geduld. Strommasten braucht es auf Plattformen in 2.1 nicht."),
+    repo_ship("Blueprints/Spaceships/LateGame/transport_planets_exept_aquilo.txt", "Repo-Schiff Titan L (alle Planeten außer Aquilo)", insert=REPO_SHIP_FILL, fluid_in=[("heat-exchanger", "water", 200)], preheat=600, boot_mw=20, boot_ticks=3000),
+    repo_ship("Blueprints/Spaceships/LateGame/aquilo_new.txt", "Repo-Schiff Dune Messiah (Aquilo)", insert=REPO_SHIP_FILL, fluid_in=[("heat-exchanger", "water", 200)], preheat=600, boot_mw=20, boot_ticks=3000),
+    repo_ship("Blueprints/Spaceships/LateGame/aquilo_nuclear_v1.txt", "Repo-Schiff Aquilo-Schiff mit Atomkraft", insert=REPO_SHIP_FILL, fluid_in=[("heat-exchanger", "water", 200)], preheat=600, boot_mw=20, boot_ticks=3000),
     repo_ship("Blueprints/Spaceships/Specialized/white_science_platform.txt", "Repo-Plattform Weltraumwissenschaft", turrets_min=0, expect_made=["space-science-pack"]),
 ]
 
