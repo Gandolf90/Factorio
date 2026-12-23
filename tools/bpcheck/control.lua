@@ -14,15 +14,18 @@ local function lab_surface(name)
   return s
 end
 
-local function stack_for(str)
+local function stack_for(str, lax)
   local inv = game.create_inventory(1)
   local st = inv[1]
-  assert(st.import_stack(str) == 0, "import failed")
+  local rc = st.import_stack(str)   -- 0 ok, -1 ok mit Warnungen, 1 fehlgeschlagen
+  assert(rc == 0 or (lax and rc == -1), "import failed " .. rc)
   return inv, st
 end
 
+local function realsurf(x) if type(x) == "table" then return x.__real end return x end
+
 local function build(s, st, pos)
-  return st.build_blueprint{surface=s, force="player", position=pos, build_mode=defines.build_mode.forced, skip_fog_of_war=false}
+  return st.build_blueprint{surface=realsurf(s), force="player", position=pos, build_mode=defines.build_mode.forced, skip_fog_of_war=false}
 end
 
 -- Versatz Blueprint->Welt über eine eindeutige Entität bestimmen
@@ -103,13 +106,21 @@ local function setup(i, t)
     p.paused = false
     s = p.surface
     r.platform = p
-  elseif t.real_planet then   -- echte Planetenoberfläche (Blitzsammler lassen sich nur dort bauen), Fläche freigeräumt
+  elseif t.real_planet then   -- echte Planetenoberfläche (Blitzsammler, Einfrieren auf Aquilo), je Test eigene Fläche
     s = game.planets[t.planet].surface or game.planets[t.planet].create_surface()
-    s.request_to_generate_chunks({0,0}, 3); s.force_generate_chunk_requests()
+    local cx = i * 256
+    r.center = {cx, 0}
+    s.request_to_generate_chunks({cx,0}, 3); s.force_generate_chunk_requests()
     local tl = {}
-    for x=-90,90 do for y=-90,90 do tl[#tl+1] = {name="lab-dark-1", position={x,y}} end end
+    for x=cx-90,cx+90 do for y=-90,90 do tl[#tl+1] = {name="lab-dark-1", position={x,y}} end end
     s.set_tiles(tl)
-    for _,en in pairs(s.find_entities_filtered{area={{-90,-90},{90,90}}}) do if en.type ~= "character" then en.destroy() end end
+    for _,en in pairs(s.find_entities_filtered{area={{cx-90,-90},{cx+90,90}}}) do if en.type ~= "character" then en.destroy() end end
+    local real, area = s, {{cx-120,-120},{cx+120,120}}
+    local function scoped(fn) return function(f) f = f or {}; if not f.area and not f.position then f.area = area end; return real[fn](f) end end
+    s = setmetatable({__real = real}, {__index = function(_, k)   -- Suchen nur in der eigenen Testfläche
+      if k == "find_entities_filtered" or k == "count_entities_filtered" then return scoped(k) end
+      return real[k]
+    end})
   else
     s = lab_surface("t"..i)
     if t.planet then
@@ -117,8 +128,8 @@ local function setup(i, t)
     end
   end
   r.s = s
-  local inv, st = stack_for(t.str)
-  local pos = t.platform and {0,0} or {0,0}
+  local inv, st = stack_for(t.str, t.lax_import)
+  local pos = r.center or {0,0}
   local ghosts = build(s, st, pos)
   if t.platform then out(t.name, "Plattform", tostring(s and s.name), "Geister", #ghosts, "hub", serpent.line(r.platform.hub and r.platform.hub.position)) end
   local off = offset_of(t, ghosts)
@@ -335,8 +346,8 @@ local function step(i, r, tick)
     end
   end
   if t.verbose and t.planet and r.ok and tick % 900 == 0 then
-    local ps = game.forces.player.get_item_production_statistics(r.s)
-    local fs = game.forces.player.get_fluid_production_statistics(r.s)
+    local ps = game.forces.player.get_item_production_statistics(realsurf(r.s))
+    local fs = game.forces.player.get_fluid_production_statistics(realsurf(r.s))
     local tw = r.s.find_entities_filtered{name="heating-tower"}[1]
     local hx = r.s.find_entities_filtered{name="heat-exchanger"}[1]
     out(t.name, "  T", tick, "Turm", tw and math.floor(tw.temperature), tw and serpent.line(tw.get_fuel_inventory().get_contents()), "Tauscher", hx and math.floor(hx.temperature),
@@ -359,6 +370,7 @@ local function step(i, r, tick)
       if e and e.valid then
         if f[1] == "belt" then
           for li,nm in pairs({[defines.transport_line.left_line]=f[4], [defines.transport_line.right_line]=f[5]}) do
+            if type(nm) == "table" then nm = nm[(tick % #nm) + 1] end   -- Mischspur
             if nm and nm ~= "" then
               local l = e.get_transport_line(li)
               if l.can_insert_at_back() then l.insert_at_back({name=nm}) end
@@ -391,6 +403,11 @@ local function report(i, r)
     end
   end
   for n,c in pairs(bad) do out(t.name, "FEHLER ohne/zu wenig Strom:", n, c) r.ok=false end
+  local frozen = {}
+  for _,e in pairs(s.find_entities_filtered{force="player"}) do
+    if e.frozen then local k = e.name .. "@" .. string.format("%.1f,%.1f", e.position.x - r.off.x, e.position.y - r.off.y); frozen[#frozen+1] = k end
+  end
+  if #frozen > 0 then out(t.name, "FEHLER eingefroren:", #frozen, table.concat(frozen, " ", 1, math.min(#frozen, 12))) r.ok = false end
   if t.sim == "solar" then
     local acc, nets = 0, {}
     for _,a in pairs(s.find_entities_filtered{name="accumulator"}) do acc = acc + a.energy; nets[a.electric_network_id or -1] = true end
@@ -595,7 +612,7 @@ local function report(i, r)
       local held = m.type == "inserter" and m.held_stack.valid_for_read and m.held_stack.name or ""
       if t.verbose then out(t.name, "  M", m.name, serpent.line(m.position), m.direction, rc, st, held) end
     end
-    local ps = game.forces.player.get_item_production_statistics(s)
+    local ps = game.forces.player.get_item_production_statistics(realsurf(s))
     local st = {}
     for k,v in pairs(ps.input_counts) do st[#st+1] = k .. "+" .. v end
     for k,v in pairs(ps.output_counts) do st[#st+1] = k .. "-" .. v end

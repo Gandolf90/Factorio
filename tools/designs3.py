@@ -1,5 +1,5 @@
 """Züge (Kreuzungen, Abzweig, Wartebereich, Durchgangs-/Flüssigkeitsbahnhof), Atomkraft, Verteidigung, Module, Raketensilo."""
-from bp import BP, Rail, N, E, S, W
+from bp import BP, Rail, N, E, S, W, SIZE
 
 MP_ = "medium-electric-pole"
 
@@ -411,7 +411,9 @@ def ammo_ship(label, desc="", piercing=True):
         b.add("fast-inserter", 10.5, 3.5, N)                                              # Panzerbrechende -> Turmband
         for x in (10.5, 11.5, 12.5):
             b.add("transport-belt", x, 4.5, E)
-    else:   # Start: nur gelbe Magazine direkt aufs Turmband
+    else:   # Start: zweiter Eisen-Ofen, gelbe Magazine direkt aufs Turmband
+        b.add("electric-furnace", 6.5, 0.5)
+        b.add("fast-inserter", 4.5, -0.5, W, **filt("iron-ore")); b.add("fast-inserter", 4.5, 0.5, E)
         b.add("fast-inserter", 8.5, 4.5, W)
         for x in (9.5, 10.5, 11.5, 12.5):
             b.add("transport-belt", x, 4.5, E)
@@ -437,7 +439,7 @@ def ammo_ship(label, desc="", piercing=True):
     b.fill_tiles("space-platform-foundation")
     b.autowire()
     made = ["copper-plate", "steel-plate", "firearm-magazine", "piercing-rounds-magazine"] if piercing else ["iron-plate", "firearm-magazine"]
-    b.sim = dict(platform=True, sim="hub", turrets_min=1 if piercing else 2, expect=[], expect_made=made,
+    b.sim = dict(platform=True, sim="hub", turrets_min=1 if piercing else 4, expect=[], expect_made=made,
                  hub_items=[("metallic-asteroid-chunk", 30), ("carbonic-asteroid-chunk", 15), ("oxide-asteroid-chunk", 15)])
     return b
 
@@ -535,42 +537,13 @@ def heating_cross(label, arm=10, desc=""):
         b.add("heat-pipe", 1.5, -0.5 - k); b.add("heat-pipe", 1.5, 3.5 + k)
         b.add("heat-pipe", -0.5 - k, 1.5); b.add("heat-pipe", 3.5 + k, 1.5)
     b.add("burner-inserter", 0.5, -0.5, N)
+    b.add("heat-pipe", -0.5, -0.5); b.add("heat-pipe", -0.5, 0.5)    # wärmt das Brennstoff-Band (Aquilo)
     b.add("transport-belt", -0.5, -1.5, E); b.add("transport-belt", 0.5, -1.5, E)
     _feed(b, "belt", -0.5, -1.5, "solid-fuel", "solid-fuel")
     b.sim.update(sim="heat", planet="aquilo")
     return b
 
 
-def ammonia_separation(label, n, desc=""):
-    """Aquilo: Ammoniaklösung (Offshore-Pumpe) oben rein, Ammoniak unten raus, Eis per Greifarm aufs Band oben."""
-    b = BP(label, desc, icons=["chemical-plant", "ammonia"])
-    L = 3 * n + 1
-    _belt(b, 1.5, 0, L, "turbo-transport-belt")
-    for x in range(-1, L):
-        b.add("pipe", x + 0.5, 2.5); b.add("pipe", x + 0.5, 8.5)
-    for k in range(n):
-        cx = 3 * k + 1.5
-        b.add("chemical-plant", cx, 5.5, N, recipe="ammoniacal-solution-separation")
-        b.add("pipe", cx - 1, 3.5); b.add("pipe", cx - 1, 7.5)
-        b.add("long-handed-inserter", cx, 3.5, S)            # Eis -> Band
-        if k % 2 == 0:
-            b.add(MP, cx + 1, 3.5)
-    b.autowire()
-    _feed(b, "fluid", -0.5, 2.5, "ammoniacal-solution")
-    b.sim.update(power=True, sim="craft", out_fluid="ammonia", planet="aquilo")
-    return b
-
-
-def cryo_row(label, recipe, n, items=("", ""), fluid="", desc=""):
-    """Kryo-Anlagen wie bei der Kryo-Wissenschaft, mit beliebigem Rezept (2 Gegenstände + 1 Flüssigkeit)."""
-    import designs2
-    b = designs2.cryo_science(label, n, desc)
-    for e in b.ents:
-        if e["name"] == "cryogenic-plant":
-            e["recipe"] = recipe
-    b.icons = ["cryogenic-plant", recipe]
-    b.sim["feeds"] = [["belt", 0.5, 1.5, items[0], items[1]], ["fluid", -0.5, 8.5, fluid]]
-    return b
 
 
 # ------------------------------------------------------------------ Blaupausen aus dem Repo (mit Test)
@@ -579,12 +552,15 @@ def repo_bp(path, label, desc="", icons=None, **sim):
     import os
     from bp import decode
     o = decode(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), path)).read().strip())["blueprint"]
-    b = BP(label, desc or o.get("description", ""), icons=icons or [i["signal"]["name"] for i in o.get("icons", [])][:4])
+    b = BP(label, desc or o.get("description", ""), icons=icons or [(i["signal"].get("type"), i["signal"]["name"]) for i in o.get("icons", [])][:4])
     b.ents = o["entities"]
+    for e in b.ents:   # Rezepte, die in 2.1 umbenannt wurden (sonst fehlt das Gebäude nach dem Import)
+        e["recipe"] = {"molten-iron": "iron-ore-melting", "molten-copper": "copper-ore-melting"}.get(e.get("recipe"), e.get("recipe")) if "recipe" in e else None
+        if e["recipe"] is None: del e["recipe"]
     b.wires = o.get("wires", [])
     for t in o.get("tiles", []):
         b.tile(t["name"], t["position"]["x"], t["position"]["y"])
-    b.sim.update(sim)
+    b.sim.update(sim, lax_import=True)   # fremde Blaupausen: Import-Warnungen (z. B. ältere Version) erlaubt
     return b
 
 
@@ -728,43 +704,6 @@ def electrolyte_row(label, n, desc=""):
     return b
 
 
-def quantum_row(label, n, desc=""):
-    """Aquilo: Quantenprozessoren in E-Magnet-Anlagen. Band A (y .5) + B (y 1.5) mit 4 Zutaten, Lithiumplatten auf der
-    oberen Spur des Ausgabebands (y 10.5). Kaltes Fluorketon rein (y 9.5), heißes per Unterflurrohr raus (y 12.5)."""
-    b = em_row(label, "quantum-processor", n, A=("processing-unit", "tungsten-carbide"), B=("superconductor", "carbon-fiber"),
-               fluid="fluoroketone-cold", planet="aquilo", desc=desc)
-    L = 6 * n
-    for k in range(n):
-        cx = 6 * k + 3
-        b.add("long-handed-inserter", cx - 1.5, 8.5, S)              # Lithiumplatten vom unteren Band
-        b.add("pipe-to-ground", cx + 0.5, 8.5, N); b.add("pipe-to-ground", cx + 0.5, 11.5, S)
-    for x in range(0, L):
-        b.add("pipe", x + 0.5, 12.5)
-    _feed(b, "belt", 0.5, 10.5, "lithium-plate", "")
-    b.sim["expect_made"] = ["quantum-processor"]
-    return b
-
-
-def cryo_two_fluids(label, recipe, n, items=("", ""), fluid_a="", fluid_b="", out_fluid=None, desc=""):
-    """Kryo-Anlagen mit 2 Flüssigkeiten: A (y 9.5) links unten, B (y 11.5, Unterflur) rechts unten; Gegenstände vom Band y 1.5,
-    Flüssigkeit oben (y 2.5) nach Osten raus."""
-    import designs2
-    b = designs2.cryo_science(label, n, desc)
-    b.ents = [e for e in b.ents if not (e["name"] == "pipe" and e["position"]["y"] == 8.5)]
-    for e in b.ents:
-        if e["name"] == "cryogenic-plant":
-            e["recipe"] = recipe
-    L = 5 * n + 4
-    for k in range(n):
-        x = 5 * k
-        b.add("pipe", x + 0.5, 8.5)                                         # A an den linken Eingang
-        b.add("pipe-to-ground", x + 4.5, 8.5, N); b.add("pipe-to-ground", x + 4.5, 10.5, S)   # B an den rechten
-    for x in range(-1, L):
-        b.add("pipe", x + 0.5, 9.5); b.add("pipe", x + 0.5, 11.5)
-    b.icons = ["cryogenic-plant", out_fluid or recipe]
-    b.sim["feeds"] = [["belt", 0.5, 1.5, items[0], items[1]], ["fluid", -0.5, 9.5, fluid_a], ["fluid", -0.5, 11.5, fluid_b]]
-    b.sim["out_fluid"] = out_fluid
-    return b
 
 
 def coal_liquefaction(label, n, desc=""):
@@ -816,3 +755,99 @@ def balancer_4_4(label, belt="fast-transport-belt", splitter="fast-splitter", ug
     b.sim = dict(sim="belts", sinks=[[j + 0.5, -17.5] for j in range(4)])
     b.variants = [("nur Eingang %d belegt" % (j + 1), dict(feeds=[["belt", j + 0.5, 0.5, "iron-plate", "iron-plate"]])) for j in (0, 3)]
     return b
+
+
+def aquilo_heat(b):
+    """Aquilo: Gebäude, Rohre, Bänder und Greifarme frieren ohne Wärme ein. Alle freien Felder der Blaupause mit
+    Wärmeleitungen füllen, links eine durchgehende Spalte + Heizturm (Brennstoff per Brenner-Greifarm)."""
+    occ = set()
+    for e in b.ents:
+        xr, yr = b.footprint(e)
+        occ.update((x, y) for x in xr for y in yr)
+    x0, x1 = min(x for x, _ in occ), max(x for x, _ in occ)
+    y0, y1 = min(y for _, y in occ), max(y for _, y in occ)
+    for x in range(x0 - 1, x1 + 2):          # mit Ring außen herum (Heizwirkung reicht nur 1 Feld)
+        for y in range(y0 - 1, y1 + 2):
+            if (x, y) not in occ:
+                b.add("heat-pipe", x + 0.5, y + 0.5)
+    ym = (y0 + y1) // 2
+    b.add("heating-tower", x0 - 2.5, ym + 0.5)
+    b.add("burner-inserter", x0 - 2.5, ym + 2.5, S)      # Brennstoff von unten (Band/Kiste) in den Heizturm
+    b.sim.update(real_planet=True, preheat=300, insert=b.sim.get("insert", []) + [["heating-tower", "solid-fuel", 50]])
+    b.desc = (b.desc + " " if b.desc else "") + "Aquilo: Wärmeleitungen in allen Lücken, Heizturm links – Festbrennstoff/Raketentreibstoff unter den Brenner-Greifarm legen (Band oder Kiste) oder die Leitungen an eine vorhandene Heizung anschließen."
+    return b
+
+
+def aquilo_row(label, machine, recipe, n, top_items=("", ""), top_ins=(), fluids=(), fluid_out=None, item_out=None, bottom_in=None,
+               side_out=None, direction=N, icons=None, bottom_items=("", ""), top2_items=None, out_name=None, desc=""):
+    """Aquilo-Raster: jede Band-/Rohrreihe liegt neben einer Wärmereihe (Heizwirkung reicht nur 1 Feld).
+    Oben: Sammelrohre B (y -4.5) und A (y -2.5), Eingangsband (y .5, beide Spuren), Wärmereihe (y 1.5), Kante (y 2.5) mit
+    langen Greifarmen (top_ins) und Unterflurrohren zu den Sammelrohren. Unten: Kante mit Greifarmen / Unterflurrohr,
+    Ausgabeband (yb+1), Sammelrohr Ausgang (yb+5). Zwischen den Maschinen eine Wärmespalte; side_out: Rohrspalten links/rechts.
+    fluids: [(Versatz, Flüssigkeit)] oben; fluid_out: Versatz unten; item_out: Versatz eines Greifarms unten (Maschine -> Band);
+    bottom_in: Versatz eines Greifarms unten (Band -> Maschine, nimmt von der oberen Spur des Ausgabebands)."""
+    m = SIZE[machine][0]
+    side = 1 if side_out is not None else 0
+    p = m + 1 + 2 * side
+    yb = 3 + m + 0.5
+    L = p * n + 1
+    b = BP(label, desc, icons=icons or [machine, recipe])
+    _belt(b, 0.5, 0, L, "turbo-transport-belt")
+    if item_out is not None or bottom_in is not None:
+        _belt(b, yb + 1, 0, L, "turbo-transport-belt")
+    hdr = {0: -2.5, 1: -4.5}
+    for j, (_, fl) in enumerate(fluids):
+        for x in range(0, L):
+            b.add("pipe", x + 0.5, hdr[j])
+        _feed(b, "fluid", 0.5, hdr[j], fl)
+    if fluid_out is not None or side_out is not None:
+        for x in range(0, L):
+            b.add("pipe", x + 0.5, yb + 5)
+    for k in range(n):
+        x0 = p * k + 1 + side                   # linke Kante der Maschine
+        cx = x0 + m / 2
+        b.add(machine, cx, 3 + m / 2, direction, **({"recipe": recipe} if machine != "electric-furnace" else {}))
+        for o in top_ins:
+            b.add("long-handed-inserter", cx + o, 2.5, N)
+        if top2_items:   # zweites Band in der Wärmereihe: unterflur an den Feldern ohne Wärme, schneller Greifarm links
+            b.add("fast-inserter", x0 + 0.5, 2.5, N)
+            b.add("turbo-underground-belt", x0 + 0.5, 1.5, E, type="input"); b.add("turbo-underground-belt", x0 + m - 0.5, 1.5, E, type="output")
+            for x in (x0 - 1.5, x0 - 0.5, x0 + m + 0.5):
+                b.add("turbo-transport-belt", x, 1.5, E)
+        for j, (o, _) in enumerate(fluids):
+            b.add("pipe-to-ground", cx + o, 2.5, S); b.add("pipe-to-ground", cx + o, hdr[j] + 1, N)
+        if fluid_out is not None:
+            b.add("pipe-to-ground", cx + fluid_out, yb, N); b.add("pipe-to-ground", cx + fluid_out, yb + 4, S)
+        if item_out is not None:
+            b.add("fast-inserter", cx + item_out, yb, N)
+        if bottom_in is not None:
+            b.add("fast-inserter", cx + bottom_in, yb, S)
+        if side_out is not None:   # Ausgang an der Seite: Rohrspalte bis zur unteren Kante, dann unterflur zum Sammelrohr
+            sx = x0 - 0.5 if side_out < 0 else x0 + m + 0.5
+            sy = 3 + m / 2 + (0.5 if side_out < 0 else -0.5)
+            y = sy
+            while y < yb:
+                b.add("pipe", sx, y); y += 1
+            b.add("pipe-to-ground", sx, yb, N); b.add("pipe-to-ground", sx, yb + 4, S)
+        b.add(MP, p * k + 0.5, 2.5); b.add(MP, p * k + 0.5, yb)     # Wärmespalte links der Maschine: Masten oben/unten
+    b.add(MP, p * n + 0.5, 2.5); b.add(MP, p * n + 0.5, yb)
+    b.autowire()
+    _feed(b, "belt", 0.5, 0.5, top_items[0], top_items[1])
+    if any(bottom_items):
+        _feed(b, "belt", 0.5, yb + 1, bottom_items[0], bottom_items[1])
+    if top2_items:
+        _feed(b, "belt", 0.5, 1.5, top2_items[0], top2_items[1])
+    if out_name:
+        b.sim["out_fluid"] = out_name
+    b.sim.update(power=True, sim="craft", planet="aquilo")
+    aquilo_heat(b)
+    return b
+
+
+def repo_ship(path, label, desc="", **sim):
+    """Schiff aus dem Repo mit Plattform-Test: Asteroiden-Brocken und Munition in den Hub, dann müssen die Triebwerke
+    Treibstoff bekommen und mindestens ein Turm Munition."""
+    sim = dict(dict(turrets_min=1), **sim)
+    return repo_bp(path, label, desc, platform=True, sim="hub", expect=[], **sim,
+                   hub_items=[("metallic-asteroid-chunk", 30), ("carbonic-asteroid-chunk", 30), ("oxide-asteroid-chunk", 30),
+                              ("firearm-magazine", 200), ("piercing-rounds-magazine", 200), ("rocket", 100), ("explosive-rocket", 100)])

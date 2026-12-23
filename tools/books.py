@@ -36,8 +36,8 @@ START = [
     science_platform("Orbit-Wissenschaftsplattform",
                      desc="Erste Plattform, bleibt im Nauvis-Orbit. Am Hub ausrichten. Sammler -> Hub -> Brecher -> Ofen/Montage -> Weltraumwissenschaft im Hub. Munition wird selbst gefertigt (max. 20 im Hub)."),
     ammo_ship("Start-Schiff (eigene Magazine)", piercing=False,
-              desc="Erstes Schiff für Nauvis <-> Vulcanus / Gleba. Am Hub ausrichten. Braucht keine Munition von unten: Eisen-Ofen und eine Montage machen gelbe Magazine "
-                   "direkt aufs Turmband vor den 6 Geschütztürmen (ca. 9 Magazine pro Minute, der Eisen-Ofen ist der Engpass – vor dem ersten Flug ein paar Magazine von Hand in die Türme). Treibstoff/Oxidator aus Asteroiden, Wasser aus Eis."),
+              desc="Erstes Schiff für Nauvis <-> Vulcanus / Gleba. Am Hub ausrichten. Braucht keine Munition von unten: zwei Eisen-Öfen und eine Montage machen gelbe Magazine "
+                   "direkt aufs Turmband vor den 6 Geschütztürmen (vor dem ersten Flug ein paar Magazine von Hand in die Türme). Treibstoff/Oxidator aus Asteroiden, Wasser aus Eis."),
 ]
 
 MITTEL = [
@@ -277,21 +277,29 @@ LATE = [
     aquilo_starter("Aquilo: Startbasis (Strom aus Ammoniak, Eisplattformen)",
                    desc="Josuas Startbasis: Offshore-Pumpe links an den Ammoniak-Ozean. Ammoniaklösung -> Eis + Ammoniak, daraus Festbrennstoff und Raketentreibstoff für 2 Heiztürme -> 4 Wärmetauscher -> 7 Turbinen. Rohöl (für Festbrennstoff) unten am Unterflurrohr von einem Pumpjack anschließen. Eis wird zu Eisplattformen. Zum Anfahren Raketentreibstoff in die Heiztürme und kurz Fremdstrom (z. B. Akkus). Das Aufwärmen der vielen Wärmeleitungen auf 500 °C dauert einige Minuten, danach läuft sie von allein (im Test vorgeheizt, 150 s ohne Fremdstrom stabil)."),
     heating_cross("Aquilo: Heizturm mit Wärmeleitungen", desc="Heizturm, Wärmeleitungen 10 Felder in alle Richtungen. Festbrennstoff/Raketentreibstoff aufs kurze Band, Brenner-Greifarm braucht keinen Strom. Gebäude an die Leitungen stellen."),
-    ammonia_separation("Aquilo: Ammoniak + Eis (4 Chemiewerke)", 4,
-                       desc="Ammoniaklösung (Offshore-Pumpe am Ammoniak-Meer) ins Rohr oben, Ammoniak unten raus, Eis aufs Band."),
-    chem_two_fluids("Aquilo: Lithium (4 Chemiewerke)", "lithium", 4, "lithium-brine", "ammonia", out_item="lithium", items=("holmium-plate", "holmium-plate"),
-                    belt="turbo-transport-belt", planet="aquilo",
-                    desc="Lithiumsole (vom Pumpjack) ins Rohr oben, Ammoniak ins Rohr ganz oben, Holmiumplatten aufs untere Band. Lithium aufs Band darüber, dann im Elektroofen zu Lithiumplatten."),
-    cryo_two_fluids("Aquilo: Fluorketon (2 Kryo-Anlagen)", "fluoroketone", 2, items=("solid-fuel", "lithium"), fluid_a="fluorine", fluid_b="ammonia",
-                    out_fluid="fluoroketone-hot",
-                    desc="Festbrennstoff + Lithium aufs Band, Fluor (Fluor-Schlot) ins Rohr unten, Ammoniak ins Rohr ganz unten. Heißes Fluorketon kommt oben rechts raus – in einer Kryo-Anlage (Fluorketon kühlen) zu kaltem machen."),
-    quantum_row("Aquilo: Quantenprozessoren (4 E-Magnet-Anlagen)", 4,
-                desc="Band 1: Prozessoren + Wolframkarbid, Band 2: Supraleiter + Kohlenstofffaser, unteres Band obere Spur: Lithiumplatten. Kaltes Fluorketon ins Rohr unten, "
-                     "heißes kommt ganz unten raus (zurück zum Kühlen). Quantenprozessoren auf die untere Spur des unteren Bands. Geht nur auf Aquilo (Druck)."),
-    cryo_row("Aquilo: Fusionszellen (2 Kryo-Anlagen)", "fusion-power-cell", 2, items=("holmium-plate", "lithium-plate"), fluid="ammonia",
-             desc="Band: Holmium- + Lithiumplatten, Ammoniak ins Rohr unten. Fusionszellen aufs obere Band."),
-    cryo_science("Aquilo: Kryo-Wissenschaft (3)", 3,
-                 desc="Band unten: Eis + Lithiumplatten. Kaltes Fluorketon ins Rohr unten links, heißes Fluorketon kommt oben rechts raus (zum Kühlen zurückführen). Wissenschaft aufs obere Band."),
+    aquilo_row("Aquilo: Ammoniak + Eis (4 Chemiewerke)", "chemical-plant", "ammoniacal-solution-separation", 4,
+               fluids=[(-1, "ammoniacal-solution")], fluid_out=-1, item_out=0, out_name="ammonia", icons=["chemical-plant", "ammonia"],
+               desc="Ammoniaklösung (Offshore-Pumpe) ins Sammelrohr oben, Ammoniak kommt aus dem Sammelrohr unten, Eis aufs untere Band."),
+    aquilo_row("Aquilo: Lithium (4 Chemiewerke)", "chemical-plant", "lithium", 4, top_items=("holmium-plate", "holmium-plate"), top_ins=(0,),
+               fluids=[(-1, "lithium-brine"), (1, "ammonia")], item_out=0, icons=["chemical-plant", "lithium"],
+               desc="Holmiumplatten aufs obere Band, Lithiumsole ins untere der beiden oberen Sammelrohre, Ammoniak ins obere. Lithium aufs untere Band."),
+    aquilo_row("Aquilo: Lithiumplatten (4 Elektroöfen)", "electric-furnace", None, 4, top_items=("lithium", "lithium"), top_ins=(0,), item_out=0,
+               icons=["electric-furnace", "lithium-plate"],
+               desc="Lithium aufs obere Band, Lithiumplatten aufs untere."),
+    aquilo_row("Aquilo: Fluorketon (2 Kryo-Anlagen)", "cryogenic-plant", "fluoroketone", 2, top_items=("solid-fuel", "lithium"), top_ins=(-1,),
+               fluids=[(2, "fluorine"), (-2, "ammonia")], fluid_out=2, out_name="fluoroketone-hot", direction=S, icons=["cryogenic-plant", "fluoroketone-hot"],
+               desc="Festbrennstoff + Lithium aufs obere Band, Fluor (Fluor-Schlot) ins untere Sammelrohr oben, Ammoniak ins obere. Heißes Fluorketon kommt aus dem Sammelrohr unten – in einer Kryo-Anlage (Fluorketon kühlen) zu kaltem machen."),
+    aquilo_row("Aquilo: Quantenprozessoren (4 E-Magnet-Anlagen)", "electromagnetic-plant", "quantum-processor", 4,
+               top_items=("processing-unit", "tungsten-carbide"), top_ins=(0.5, 1.5), top2_items=("superconductor", "carbon-fiber"),
+               fluids=[(-0.5, "fluoroketone-cold")], side_out=-1, item_out=-1.5, bottom_in=1.5, bottom_items=("lithium-plate", ""), direction=E,
+               desc="Oberstes Band: Prozessoren + Wolframkarbid, Band darunter (in der Wärmereihe, teils unterflur): Supraleiter + Kohlenstofffaser. "
+                    "Lithiumplatten auf die linke Spur des unteren Bands, Quantenprozessoren kommen auf die rechte. Kaltes Fluorketon ins Sammelrohr oben, heißes kommt unten raus (zurück zum Kühlen). Geht nur auf Aquilo (Druck)."),
+    aquilo_row("Aquilo: Fusionszellen (2 Kryo-Anlagen)", "cryogenic-plant", "fusion-power-cell", 2, top_items=("holmium-plate", "lithium-plate"), top_ins=(-1,),
+               fluids=[(2, "ammonia")], item_out=-1, direction=S,
+               desc="Holmium- + Lithiumplatten aufs obere Band, Ammoniak ins Sammelrohr oben. Fusionszellen aufs untere Band."),
+    aquilo_row("Aquilo: Kryo-Wissenschaft (3)", "cryogenic-plant", "cryogenic-science-pack", 3, top_items=("ice", "lithium-plate"), top_ins=(-1,),
+               fluids=[(2, "fluoroketone-cold")], fluid_out=2, item_out=-1, direction=S, out_name="fluoroketone-hot",
+               desc="Eis + Lithiumplatten aufs obere Band, kaltes Fluorketon ins Sammelrohr oben, heißes kommt unten raus (zurück zum Kühlen). Wissenschaft aufs untere Band."),
     transport_ship("Late-Transporter mit Raketentürmen", rockets=True,
                    desc="Wie das Transportschiff, zusätzlich drei Raketentürme vorne (für Fulgora/Aquilo-Routen mit großen Asteroiden). Raketen + Magazine per Hub-Anforderung."),
     promethium_ship("Promethium-Schiff (Railguns + Fusion)",
@@ -303,8 +311,12 @@ LATE = [
     "Blueprints/Spaceships/LateGame/transport_planets_exept_aquilo.txt",
     "Blueprints/Spaceships/LateGame/aquilo_new.txt",
     "Blueprints/Spaceships/LateGame/aquilo_nuclear_v1.txt",
-    "Blueprints/Spaceships/Specialized/white_science_platform.txt",
+    repo_ship("Blueprints/Spaceships/Specialized/white_science_platform.txt", "Repo-Plattform Weltraumwissenschaft", turrets_min=0, expect_made=["space-science-pack"]),
 ]
+
+for _it in LATE:
+    if not isinstance(_it, str) and _it.label.startswith("Aquilo: Heizturm"):
+        _it.sim.update(real_planet=True, insert=[["heating-tower", "solid-fuel", 20]], preheat=300)
 
 # Bücher nach Thema; innerhalb eines Buchs von früh (Start) nach spät (Late) sortiert.
 # Jede Blaupause landet im ersten Thema, dessen Regel passt; gleiche Namen (Doppelgleis) nur einmal.

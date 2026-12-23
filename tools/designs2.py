@@ -92,7 +92,7 @@ def fluid_assembly(label, recipe, n, items=("", ""), fluid="", machine="assembli
 
 
 # ------------------------------------------------------------------ Chemiewerke
-def chem_two_fluids(label, recipe, n, fluid_a, fluid_b, out_fluid=None, out_item=None, belt="fast-transport-belt", items=None, planet=None, desc=""):
+def chem_two_fluids(label, recipe, n, fluid_a, fluid_b, out_fluid=None, out_item=None, belt="fast-transport-belt", desc=""):
     """Zwei Flüssigkeiten rein (A oben y 2.5, B ganz oben y 0.5 per Unterflurrohr), Ausgabe unten (Rohr y 8.5 oder Band)."""
     b = BP(label, desc, icons=["chemical-plant", out_item or out_fluid or recipe])
     L = 4 * n
@@ -109,8 +109,6 @@ def chem_two_fluids(label, recipe, n, fluid_a, fluid_b, out_fluid=None, out_item
             b.add("pipe", cx - 1, 7.5)
         else:
             b.add("fast-inserter", cx, 7.5, N)
-            if items:
-                b.add("long-handed-inserter", cx - 1, 7.5, S)   # Band y 9.5 -> Werk
         if k % 2 == 0:
             b.add(MP, cx + 1, 7.5)
     if out_fluid:
@@ -118,13 +116,10 @@ def chem_two_fluids(label, recipe, n, fluid_a, fluid_b, out_fluid=None, out_item
             b.add("pipe", x + 0.5, 8.5)
     else:
         _belt(b, 8.5, 0, L + 1, belt)
-        if items:
-            _belt(b, 9.5, 0, L + 1, belt)
-            _feed(b, "belt", 0.5, 9.5, items[0], items[1])
     b.autowire()
     _feed(b, "fluid", -0.5, 2.5, fluid_a)
     _feed(b, "fluid", -0.5, 0.5, fluid_b)
-    b.sim.update(power=True, sim="craft", out_fluid=out_fluid, planet=planet)
+    b.sim.update(power=True, sim="craft", out_fluid=out_fluid)
     return b
 
 
@@ -268,32 +263,4 @@ def em_science(label, n, desc=""):
     _feed(b, "fluid", 0.5, 2.5, "holmium-solution")
     _feed(b, "fluid", 0.5, 9.5, "electrolyte")
     b.sim.update(power=True, sim="craft", planet="fulgora")
-    return b
-
-
-def cryo_science(label, n, desc=""):
-    b = BP(label, desc, icons=["cryogenic-plant", "cryogenic-science-pack"])
-    L = 5 * n + 4
-    _belt(b, 0.5, 0, L, "turbo-transport-belt"); _belt(b, 1.5, 0, L, "turbo-transport-belt")
-    for k in range(n):
-        x = 5 * k
-        b.add("cryogenic-plant", x + 2.5, 5.5, N, recipe="cryogenic-science-pack")
-        b.add("fast-inserter", x + 0.5, 2.5, N)
-        if k == 0:
-            b.add("pipe", x + 1.5, 2.5)
-        else:
-            b.add("pipe-to-ground", x + 1.5, 2.5, E)
-        b.add("pipe", x + 2.5, 2.5)
-        b.add("pipe-to-ground", x + 3.5, 2.5, W)
-        b.add("long-handed-inserter", x + 4.5, 2.5, S)
-    b.add("pipe-to-ground", 5 * n + 1.5, 2.5, E)
-    b.add("pipe", 5 * n + 2.5, 2.5); b.add("pipe", 5 * n + 3.5, 2.5)
-    for k in range((L + 17) // 18):
-        b.add("substation", 18 * k + 2, -1)
-    for x in range(-1, L):
-        b.add("pipe", x + 0.5, 8.5)
-    b.autowire()
-    _feed(b, "belt", 0.5, 1.5, "ice", "lithium-plate")
-    _feed(b, "fluid", -0.5, 8.5, "fluoroketone-cold")
-    b.sim.update(power=True, sim="craft", planet="aquilo")
     return b
