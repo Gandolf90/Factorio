@@ -92,7 +92,7 @@ def fluid_assembly(label, recipe, n, items=("", ""), fluid="", machine="assembli
 
 
 # ------------------------------------------------------------------ Chemiewerke
-def chem_two_fluids(label, recipe, n, fluid_a, fluid_b, out_fluid=None, out_item=None, belt="fast-transport-belt", desc=""):
+def chem_two_fluids(label, recipe, n, fluid_a, fluid_b, out_fluid=None, out_item=None, belt="fast-transport-belt", items=None, planet=None, desc=""):
     """Zwei Flüssigkeiten rein (A oben y 2.5, B ganz oben y 0.5 per Unterflurrohr), Ausgabe unten (Rohr y 8.5 oder Band)."""
     b = BP(label, desc, icons=["chemical-plant", out_item or out_fluid or recipe])
     L = 4 * n
@@ -109,6 +109,8 @@ def chem_two_fluids(label, recipe, n, fluid_a, fluid_b, out_fluid=None, out_item
             b.add("pipe", cx - 1, 7.5)
         else:
             b.add("fast-inserter", cx, 7.5, N)
+            if items:
+                b.add("long-handed-inserter", cx - 1, 7.5, S)   # Band y 9.5 -> Werk
         if k % 2 == 0:
             b.add(MP, cx + 1, 7.5)
     if out_fluid:
@@ -116,10 +118,13 @@ def chem_two_fluids(label, recipe, n, fluid_a, fluid_b, out_fluid=None, out_item
             b.add("pipe", x + 0.5, 8.5)
     else:
         _belt(b, 8.5, 0, L + 1, belt)
+        if items:
+            _belt(b, 9.5, 0, L + 1, belt)
+            _feed(b, "belt", 0.5, 9.5, items[0], items[1])
     b.autowire()
     _feed(b, "fluid", -0.5, 2.5, fluid_a)
     _feed(b, "fluid", -0.5, 0.5, fluid_b)
-    b.sim.update(power=True, sim="craft", out_fluid=out_fluid)
+    b.sim.update(power=True, sim="craft", out_fluid=out_fluid, planet=planet)
     return b
 
 

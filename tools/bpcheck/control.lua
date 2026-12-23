@@ -103,6 +103,13 @@ local function setup(i, t)
     p.paused = false
     s = p.surface
     r.platform = p
+  elseif t.real_planet then   -- echte Planetenoberfläche (Blitzsammler lassen sich nur dort bauen), Fläche freigeräumt
+    s = game.planets[t.planet].surface or game.planets[t.planet].create_surface()
+    s.request_to_generate_chunks({0,0}, 3); s.force_generate_chunk_requests()
+    local tl = {}
+    for x=-90,90 do for y=-90,90 do tl[#tl+1] = {name="lab-dark-1", position={x,y}} end end
+    s.set_tiles(tl)
+    for _,en in pairs(s.find_entities_filtered{area={{-90,-90},{90,90}}}) do if en.type ~= "character" then en.destroy() end end
   else
     s = lab_surface("t"..i)
     if t.planet then
@@ -313,6 +320,20 @@ local function step(i, r, tick)
     end
   end
   if r.boot and r.boot.valid and tick >= (t.boot_ticks or 3000) then r.boot.destroy() end
+  if t.sinks and r.ok and tick % 10 == 0 then   -- Ausgänge leeren und mitzählen
+    r.sunk = r.sunk or {}
+    for k,p in pairs(t.sinks) do
+      local bl = r.s.find_entities_filtered{type="transport-belt", position={p[1] + r.off.x, p[2] + r.off.y}}[1]
+      if bl then
+        r.sunk[k] = r.sunk[k] or {}
+        for li=1,2 do
+          local l = bl.get_transport_line(li)
+          for _,c in pairs(l.get_contents()) do r.sunk[k][c.name] = (r.sunk[k][c.name] or 0) + c.count end
+          l.clear()
+        end
+      end
+    end
+  end
   if t.verbose and t.planet and r.ok and tick % 900 == 0 then
     local ps = game.forces.player.get_item_production_statistics(r.s)
     local fs = game.forces.player.get_fluid_production_statistics(r.s)
@@ -473,16 +494,37 @@ local function report(i, r)
     out(t.name, "Roboports: Logistiknetze", n, "geliefert per Bot", got)
     if n ~= 1 or nets[-1] or got == 0 then r.ok = false end
   elseif t.sim == "belts" then
-    for _,eb in pairs(t.expect_belts) do
+    local all, tots = 0, {}
+    for k,p in pairs(t.sinks or {}) do
+      local tot = 0
+      for _,c in pairs(((r.sunk or {})[k]) or {}) do tot = tot + c end
+      tots[k] = tot; all = all + tot
+    end
+    for k,p in pairs(t.sinks or {}) do   -- jeder Ausgang muss mind. 20 % von allem bekommen (ideal 25 %)
+      out(t.name, "Ausgang", p[1], "bekommen", tots[k], "von", all, all > 0 and math.floor(100 * tots[k] / all) .. " %" or "")
+      if all == 0 or tots[k] < 0.2 * all then r.ok = false end
+    end
+    for _,eb in pairs(t.expect_belts or {}) do
       local bl = s.find_entities_filtered{type={"transport-belt","underground-belt"}, position={eb[1] + r.off.x, eb[2] + r.off.y}}[1]
       if not bl then out(t.name, "FEHLER kein Band bei", eb[1], eb[2]) r.ok = false
       else
         local own, other = 0, {}
+        if eb[4] then   -- Mischung: alle Gegenstände aus eb[4] müssen auf dem Band (und den Bändern davor) liegen
+          local seen = {}
+          for _,b2 in pairs(s.find_entities_filtered{type="transport-belt", area={{eb[1] + r.off.x - 0.4, eb[2] + r.off.y - 0.4}, {eb[1] + r.off.x + 0.4, eb[2] + r.off.y + eb[3]}}}) do
+            for li=1,2 do for _,c in pairs(b2.get_transport_line(li).get_contents()) do seen[c.name] = (seen[c.name] or 0) + c.count end end
+          end
+          local miss = {}
+          for _,it in pairs(eb[4]) do if not seen[it] then miss[#miss+1] = it end end
+          out(t.name, "Ausgang", eb[1], serpent.line(seen), #miss > 0 and ("FEHLT: " .. table.concat(miss, ",")) or "")
+          if #miss > 0 then r.ok = false end
+        else
         for li=1,2 do for _,c in pairs(bl.get_transport_line(li).get_contents()) do
           if c.name == eb[3] then own = own + c.count else other[#other+1] = c.name end
         end end
         out(t.name, "Band", eb[1], eb[2], eb[3], own, #other > 0 and ("FREMD: " .. table.concat(other, ",")) or "")
         if own == 0 or #other > 0 then r.ok = false end
+        end
       end
     end
   elseif t.sim == "pump" then

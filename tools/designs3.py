@@ -682,3 +682,137 @@ def promethium_ship(label, desc=""):
                  insert=[["fusion-reactor", "fusion-power-cell", 20], ["assembling-machine-2", "fluoroketone-cold-barrel", 20]],
                  boot_mw=15, boot_ticks=3000, fusion=True)
     return b
+
+
+# ------------------------------------------------------------------ Rest: Fulgora, Vulcanus, Aquilo, Öl
+def lightning_field(label, desc=""):
+    """Fulgora: 4 Blitzsammler um ein Umspannwerk, Akkus als Puffer für die Blitzenergie."""
+    b = BP(label, desc, icons=["lightning-collector", "accumulator"])
+    b.add("substation", 0, 0)
+    for x in (-6, 6):
+        for y in (-6, 6):
+            b.add("lightning-collector", x, y)
+    for x in range(-7, 9, 2):
+        for y in (-3, 3):
+            b.add("accumulator", x, y)
+    b.sim.update(power=True, planet="fulgora", real_planet=True)
+    return b
+
+
+def electrolyte_row(label, n, desc=""):
+    """Fulgora: Elektrolyt in E-Magnet-Anlagen. Schweröl unten (y 9.5), Holmiumlösung oben (y 2.5), Stein aufs Band (y 1.5),
+    Elektrolyt per Unterflurrohr ganz unten raus (y 11.5)."""
+    b = BP(label, desc, icons=["electromagnetic-plant", "electrolyte"])
+    L = 6 * n
+    _belt(b, 1.5, 0, L, "turbo-transport-belt")
+    for x in range(0, L):
+        b.add("pipe", x + 0.5, 2.5)    # Holmiumlösung
+        b.add("pipe", x + 0.5, 9.5)    # Schweröl
+        b.add("pipe", x + 0.5, 11.5)   # Elektrolyt
+    for k in range(n):
+        cx = 6 * k + 3
+        b.add("electromagnetic-plant", cx, 6, N, recipe="electrolyte")
+        b.add("long-handed-inserter", cx - 1.5, 3.5, N)
+        b.add(MP, cx + 1.5, 3.5)
+        for y in (3.5, 4.5, 5.5):
+            b.add("pipe", cx + 2.5, y)
+        for y in (6.5, 7.5, 8.5):
+            b.add("pipe", cx - 2.5, y)
+        b.add("pipe-to-ground", cx + 0.5, 8.5, N); b.add("pipe-to-ground", cx + 0.5, 10.5, S)
+        b.add(MP, cx + 1.5, 8.5)
+    b.autowire()
+    _feed(b, "belt", 0.5, 1.5, "stone", "stone")
+    _feed(b, "fluid", 0.5, 2.5, "holmium-solution")
+    _feed(b, "fluid", 0.5, 9.5, "heavy-oil")
+    b.sim.update(power=True, sim="craft", out_fluid="electrolyte", planet="fulgora")
+    return b
+
+
+def quantum_row(label, n, desc=""):
+    """Aquilo: Quantenprozessoren in E-Magnet-Anlagen. Band A (y .5) + B (y 1.5) mit 4 Zutaten, Lithiumplatten auf der
+    oberen Spur des Ausgabebands (y 10.5). Kaltes Fluorketon rein (y 9.5), heißes per Unterflurrohr raus (y 12.5)."""
+    b = em_row(label, "quantum-processor", n, A=("processing-unit", "tungsten-carbide"), B=("superconductor", "carbon-fiber"),
+               fluid="fluoroketone-cold", planet="aquilo", desc=desc)
+    L = 6 * n
+    for k in range(n):
+        cx = 6 * k + 3
+        b.add("long-handed-inserter", cx - 1.5, 8.5, S)              # Lithiumplatten vom unteren Band
+        b.add("pipe-to-ground", cx + 0.5, 8.5, N); b.add("pipe-to-ground", cx + 0.5, 11.5, S)
+    for x in range(0, L):
+        b.add("pipe", x + 0.5, 12.5)
+    _feed(b, "belt", 0.5, 10.5, "lithium-plate", "")
+    b.sim["expect_made"] = ["quantum-processor"]
+    return b
+
+
+def cryo_two_fluids(label, recipe, n, items=("", ""), fluid_a="", fluid_b="", out_fluid=None, desc=""):
+    """Kryo-Anlagen mit 2 Flüssigkeiten: A (y 9.5) links unten, B (y 11.5, Unterflur) rechts unten; Gegenstände vom Band y 1.5,
+    Flüssigkeit oben (y 2.5) nach Osten raus."""
+    import designs2
+    b = designs2.cryo_science(label, n, desc)
+    b.ents = [e for e in b.ents if not (e["name"] == "pipe" and e["position"]["y"] == 8.5)]
+    for e in b.ents:
+        if e["name"] == "cryogenic-plant":
+            e["recipe"] = recipe
+    L = 5 * n + 4
+    for k in range(n):
+        x = 5 * k
+        b.add("pipe", x + 0.5, 8.5)                                         # A an den linken Eingang
+        b.add("pipe-to-ground", x + 4.5, 8.5, N); b.add("pipe-to-ground", x + 4.5, 10.5, S)   # B an den rechten
+    for x in range(-1, L):
+        b.add("pipe", x + 0.5, 9.5); b.add("pipe", x + 0.5, 11.5)
+    b.icons = ["cryogenic-plant", out_fluid or recipe]
+    b.sim["feeds"] = [["belt", 0.5, 1.5, items[0], items[1]], ["fluid", -0.5, 9.5, fluid_a], ["fluid", -0.5, 11.5, fluid_b]]
+    b.sim["out_fluid"] = out_fluid
+    return b
+
+
+def coal_liquefaction(label, n, desc=""):
+    """Kohleverflüssigung: Kohle per Band (y +5), Schweröl (y +4) und Dampf (y +8, Unterflur) unten rein,
+    Schweröl/Leichtöl/Petroleum oben raus wie bei der Raffinerie. Etwas Schweröl zum Anfahren nötig, danach zurückführen."""
+    b = BP(label, desc, icons=["oil-refinery", "coal"])
+    cy = 10.5
+    L = 6 * n
+    for x in range(-1, L + 1):
+        for y in (cy - 4, cy - 6, cy - 8, cy + 4, cy + 8):
+            b.add("pipe", x + 0.5, y)
+    _belt(b, cy + 5, 0, L + 1, "fast-transport-belt")
+    for k in range(n):
+        cx = 6 * k + 2.5
+        b.add("oil-refinery", cx, cy, N, recipe="coal-liquefaction")
+        b.add("pipe", cx - 2, cy - 3)
+        b.add("pipe-to-ground", cx, cy - 3, S); b.add("pipe-to-ground", cx, cy - 5, N)
+        b.add("pipe-to-ground", cx + 2, cy - 3, S); b.add("pipe-to-ground", cx + 2, cy - 7, N)
+        b.add("pipe", cx - 1, cy + 3)                                                        # Schweröl
+        b.add("long-handed-inserter", cx, cy + 3, S)                                         # Kohle
+        b.add("pipe-to-ground", cx + 1, cy + 3, N); b.add("pipe-to-ground", cx + 1, cy + 7, S)  # Dampf
+        b.add(MP, cx + 3, cy)
+    b.autowire()
+    _feed(b, "fluid", -0.5, cy + 4, "heavy-oil")
+    _feed(b, "fluid", -0.5, cy + 8, "steam")
+    _feed(b, "belt", 0.5, cy + 5, "coal", "coal")
+    b.sim.update(power=True, sim="craft", out_fluid="light-oil")
+    return b
+
+
+def balancer_4_4(label, belt="fast-transport-belt", splitter="fast-splitter", ug1="fast-underground-belt", ug2="express-underground-belt", desc=""):
+    """4-4-Balancer, 4 breit: Splitter, Tausch der mittleren Bänder, Splitter. Der Tausch geht ohne Kreuzung, weil zwei
+    Unterflur-Stufen (die sich nicht verbinden) im selben Feld ineinander greifen."""
+    b = BP(label, desc, icons=[splitter, belt])
+    for x in range(4):
+        b.add(belt, x + 0.5, 0.5, N)                       # Eingänge
+    b.add(splitter, 1, -0.5, N); b.add(splitter, 3, -0.5, N)
+    for y in range(6):
+        b.add(belt, 0.5, -1.5 - y, N); b.add(belt, 3.5, -1.5 - y, N)
+    # Spalte 1 (links Mitte) wandert nach rechts, Spalte 2 nach links
+    b.add(belt, 1.5, -1.5, N); b.add(belt, 1.5, -2.5, E)
+    b.add(belt, 1.5, -5.5, N); b.add(belt, 1.5, -6.5, N)
+    b.add(ug1, 2.5, -1.5, N, type="input"); b.add(belt, 2.5, -2.5, N); b.add(ug2, 2.5, -3.5, N, type="input")
+    b.add(ug1, 2.5, -4.5, N, type="output"); b.add(belt, 2.5, -5.5, W); b.add(ug2, 2.5, -6.5, N, type="output")
+    b.add(splitter, 1, -7.5, N); b.add(splitter, 3, -7.5, N)
+    for x in range(4):
+        for y in range(10):
+            b.add(belt, x + 0.5, -8.5 - y, N)               # Ausgänge
+    b.sim = dict(sim="belts", sinks=[[j + 0.5, -17.5] for j in range(4)])
+    b.variants = [("nur Eingang %d belegt" % (j + 1), dict(feeds=[["belt", j + 0.5, 0.5, "iron-plate", "iron-plate"]])) for j in (0, 3)]
+    return b
