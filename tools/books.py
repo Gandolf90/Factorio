@@ -306,8 +306,49 @@ LATE = [
     "Blueprints/Spaceships/Specialized/white_science_platform.txt",
 ]
 
-BOOKS = [
-    ("Start", "Start – Frühes Spiel", "Nauvis-Start: Schmelzen, Bergbau, Dampfstrom, rote/grüne Wissenschaft, erste Züge, erste Plattform.", ["stone-furnace", "electric-mining-drill"], START),
-    ("Mittel", "Mittel – Ausbau", "Stahlöfen, Öl und Chemie, Militär- und blaue Wissenschaft, größere Felder, 1-4-Züge, erstes Transportschiff.", ["steel-furnace", "locomotive"], MITTEL),
-    ("Late", "Late – Spätes Spiel", "Elektroöfen mit Beacons, lila/gelbe Wissenschaft, Planeten-Wissenschaften, große Bohrer, 2-8-Züge, Late-Schiffe (eigene + vorhandene aus dem Repo).", ["electric-furnace", "thruster"], LATE),
+# Bücher nach Thema; innerhalb eines Buchs von früh (Start) nach spät (Late) sortiert.
+# Jede Blaupause landet im ersten Thema, dessen Regel passt; gleiche Namen (Doppelgleis) nur einmal.
+def _lbl(it):
+    return it if isinstance(it, str) else it.label
+
+THEMES = [
+    ("01-Zuege", "Züge", "Doppelgleis, Kurve, Kreuzungen, Wartebereich, End- und Durchgangsbahnhöfe 1-2 / 1-4 / 2-8, Flüssigkeitsbahnhöfe.", ["locomotive", "rail"],
+     lambda l: any(w in l for w in ("gleis", "Kreuzung", "Abzweig", "Wartebereich", "bahnhof"))),
+    ("02-Wissenschaft", "Wissenschaft", "Alle Forschungs-Linien: rot, grün, Militär, blau, lila, gelb und die Planeten-Wissenschaften (Metallurgie, Elektromagnetisch, Agrar, Kryo).", ["automation-science-pack", "utility-science-pack"],
+     lambda l: "wissenschaft" in l.lower() and "Weltraum" not in l and "Orbit" not in l),
+    ("03-Schaltkreise", "Schaltkreise", "Grüne, rote und blaue Schaltkreise (Prozessoren) bis zu Quantenprozessoren (nur auf Aquilo).", ["electronic-circuit", "processing-unit"],
+     lambda l: "Schaltkreise" in l and "Qualität" not in l or "prozessoren" in l.lower()),
+    ("04-Rohstoffe", "Schmelzen und Bergbau", "Schmelzen mit Stein-, Stahl- und Elektroöfen, Stahl, Bergbaufelder und große Bohrer.", ["stone-furnace", "electric-mining-drill"],
+     lambda l: not l.split(":")[0] in ("Vulcanus", "Fulgora", "Gleba", "Aquilo") and any(w in l.lower() for w in ("schmelze", "bergbau"))),
+    ("05-Energie", "Energie", "Dampf, Solar, Atomkraft mit Uran-Kette, Fusion.", ["steam-engine", "solar-panel"],
+     lambda l: any(w in l for w in ("Dampfkraftwerk", "Solarfeld", "Atomkraft", "Fusionskraft", "Uran", "Kovarex"))),
+    ("06-Oel", "Öl und Chemie", "Pumpjacks, Raffinerie, Kohleverflüssigung, Cracken, Kunststoff, Schwefel, Säure, Schmiermittel, Batterien, Festbrennstoff, Raketentreibstoff.", ["oil-refinery", "plastic-bar"],
+     lambda l: not ":" in l and any(w in l for w in ("Öl", "Kohlever", "Pumpjack", "Cracken", "Kunststoff", "Schwefel", "Schmiermittel", "Batterien", "Festbrennstoff", "Raketentreibstoff"))),
+    ("07-Zwischenprodukte", "Zwischenprodukte", "Motoren, Elektromotoren, Leichtbauteile, Roboterrahmen.", ["engine-unit", "low-density-structure"],
+     lambda l: any(w in l for w in ("otoren", "Leichtbauteile", "Roboterrahmen"))),
+    ("08-Logistik", "Logistik", "Balancer, Main-Bus-Abgriffe, Roboport-Raster.", ["splitter", "roboport"],
+     lambda l: any(w in l for w in ("Balancer", "Main-Bus", "Roboport"))),
+    ("09-Militaer", "Militär und Verteidigung", "Verteidigungslinie, Artillerie, Munition, Granaten, Mauern.", ["gun-turret", "stone-wall"],
+     lambda l: any(w in l for w in ("Verteidigung", "Artillerie", "Munition:", "Granaten", "Mauern"))),
+    ("10-Module", "Module, Qualität, Raketensilo", "Module Stufe 1 bis 3, Qualitätsmodule, Qualitäts-Schleife, Raketensilo.", ["speed-module", "rocket-silo"],
+     lambda l: any(w in l for w in ("odul", "Qualität", "Raketensilo"))),
+    ("11-Raumschiffe", "Raumschiffe", "Weltraumwissenschaft im Nauvis-Orbit (klein und groß), Start-Schiff, Transportschiffe, Munitionsschiff, Promethium-Schiff, dazu vorhandene Schiffe aus dem Repo.", ["space-platform-hub", "thruster"],
+     lambda l: ":" not in l and any(w in l.lower() for w in ("schiff", "plattform", "orbit", "transporter", "weltraum", "spaceships"))),
+    ("12-Vulcanus", "Vulcanus", "Bergbau, Säure, Gießereien (Platten, Lava, Wolfram).", ["foundry", "tungsten-plate"], lambda l: l.startswith("Vulcanus")),
+    ("13-Fulgora", "Fulgora", "Schrott-Recycling, Holmium, Supraleiter, Superkondensatoren, Elektrolyt, Blitzsammler.", ["recycler", "holmium-plate"], lambda l: l.startswith("Fulgora")),
+    ("14-Gleba", "Gleba", "Landwirtschaftstürme, Obst-Verarbeitung, Bioflux, Nährstoffe, Kohlenstofffaser, Pentapoden-Eier.", ["agricultural-tower", "yumako"], lambda l: l.startswith("Gleba")),
+    ("15-Aquilo", "Aquilo", "Josuas Startbasis, Heizung, Ammoniak, Lithium, Fluorketon, Fusionszellen.", ["heating-tower", "ammonia"], lambda l: l.startswith("Aquilo")),
 ]
+
+BOOKS, _seen = [], set()
+_groups = {t[0]: [] for t in THEMES}
+for _it in START + MITTEL + LATE:
+    l = _lbl(_it)
+    if l in _seen:
+        continue
+    _seen.add(l)
+    key = next((t[0] for t in THEMES if t[4](l)), None)
+    assert key, f"Kein Buch für: {l}"
+    _groups[key].append(_it)
+for key, title, desc, icons, _ in THEMES:
+    BOOKS.append((key, title, desc, icons, _groups[key]))

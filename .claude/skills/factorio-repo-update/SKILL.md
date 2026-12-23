@@ -1,6 +1,6 @@
 ---
 name: factorio-repo-update
-description: Factorio-Repo josua/factorio aktualisieren – Server-Stand (Factorio-Version, Mods) von gameservertwo auslesen, Blaupausen-Bücher Start/Mittel/Late neu erzeugen, im echten Factorio-Headless prüfen, committen und pushen. Nutzen bei "Factorio-Repo updaten", "Mods im Repo aktualisieren", "neue Blaupause ins Buch", "Bücher neu bauen".
+description: Factorio-Repo josua/factorio aktualisieren – Server-Stand (Factorio-Version, Mods) von gameservertwo auslesen, Blaupausen-Bücher (nach Thema) neu erzeugen, im echten Factorio-Headless prüfen, committen und pushen. Nutzen bei "Factorio-Repo updaten", "Mods im Repo aktualisieren", "neue Blaupause ins Buch", "Bücher neu bauen".
 ---
 
 # Factorio-Repo aktualisieren
@@ -13,8 +13,8 @@ Repo: https://gitlab.koenig.host/Josua/factorio (Branch `main`). **Jede Commit-M
 2. **Server-Stand** (Factorio-Version, Mods mit Version, Spielstände) → `SERVER.md`:
    `tools/server_stand.sh`
    (SSH `josua@gameservertwo.koenig.host -p 2222`, liest per `sudo -n` aus `/home/amp/.ampdata/instances/Factorio01/factorio/server`.)
-3. **Bücher erzeugen**: `python3 tools/gen.py` → `Blueprints/Books/{Start,Mittel,Late}/buch.txt`, einzelne Blaupausen daneben und `Blueprints/Books/README.md`.
-   - Inhalt der Bücher: `tools/books.py`. Bauformen (Schmelze, Bergbau, Bahnhof, Schiff …): `tools/designs.py`; Öl, Chemie, Montage-Reihen und Planeten-Wissenschaften: `tools/designs2.py`; Kreuzungen, Wartebereich, Durchgangs-/Flüssigkeitsbahnhof, Atomkraft, Verteidigung, Raketensilo, Schiffe, Planeten-Bausteine, 4-4-Balancer: `tools/designs3.py`. Vorhandene Repo-Blaupausen mit Test: `repo_bp(pfad, label, **sim)` (Beispiel `aquilo_starter`). Hilfen (Blueprint-Format, Schienen-Turtle, Fundament): `tools/bp.py`.
+3. **Bücher erzeugen**: `python3 tools/gen.py` → `Blueprints/Books/<NN-Thema>/buch.txt` (01-Zuege … 15-Aquilo), einzelne Blaupausen daneben und `Blueprints/Books/README.md`.
+   - Inhalt der Bücher: `tools/books.py` (Listen START/MITTEL/LATE = Spielphase; `THEMES` verteilt jede Blaupause per Namensregel auf ein Themenbuch, neue Blaupause ohne passende Regel -> Fehler, dann Regel ergänzen). Bauformen (Schmelze, Bergbau, Bahnhof, Schiff …): `tools/designs.py`; Öl, Chemie, Montage-Reihen und Planeten-Wissenschaften: `tools/designs2.py`; Kreuzungen, Wartebereich, Durchgangs-/Flüssigkeitsbahnhof, Atomkraft, Verteidigung, Raketensilo, Schiffe, Planeten-Bausteine, 4-4-Balancer: `tools/designs3.py`. Vorhandene Repo-Blaupausen mit Test: `repo_bp(pfad, label, **sim)` (Beispiel `aquilo_starter`). Hilfen (Blueprint-Format, Schienen-Turtle, Fundament): `tools/bp.py`.
    - Vorhandene Blaupausen aus dem Repo lassen sich per Pfad in eine Buchliste in `books.py` aufnehmen.
 4. **Prüfen** (Pflicht vor dem Push): `tools/check.sh`
    - Lädt beim ersten Mal Factorio-Headless in der Version aus `SERVER.md` nach `tools/.factorio` (kostenlos, enthält Space Age).

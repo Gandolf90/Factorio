@@ -65,6 +65,11 @@ def main():
     readme = ["# Blaupausen-Bücher", "",
               "Automatisch erzeugt mit `tools/gen.py` und im echten Factorio (Headless, gleiche Version wie der Server) geprüft mit `tools/check.sh`.",
               "Import im Spiel: Inhalt von `buch.txt` kopieren -> Blaupausen-Bibliothek -> *Zeichenkette importieren*. Einzelne Blaupausen liegen daneben.", ""]
+    import shutil
+    keys = {b[0] for b in books.BOOKS}
+    for old in os.listdir(out_dir):   # Ordner alter Bücher (z. B. nach Umbenennen) entfernen
+        if os.path.isdir(os.path.join(out_dir, old)) and old not in keys:
+            shutil.rmtree(os.path.join(out_dir, old))
     for key, title, desc, icons, items in books.BOOKS:
         d = os.path.join(out_dir, key)
         os.makedirs(d, exist_ok=True)
@@ -94,9 +99,9 @@ def main():
         assert decode(s)["blueprint_book"]["label"] == title
         open(os.path.join(d, "buch.txt"), "w").write(s + "\n")
         print(f"{key}: {len(objs)} Blaupausen, {len(s)} Zeichen")
-    s = encode(book("Josuas Sammlung (Start/Mittel/Late)", all_books, "Alle drei Bücher in einem.", ["blueprint-book"]))
+    s = encode(book("Josuas Sammlung", all_books, "Alle Themen-Bücher in einem (Züge, Wissenschaft, Schaltkreise, Rohstoffe, Energie, Öl, ..., Planeten).", ["blueprint-book"]))
     open(os.path.join(out_dir, "alle-buecher.txt"), "w").write(s + "\n")
-    readme.insert(3, "**Alles auf einmal:** [`alle-buecher.txt`](alle-buecher.txt) enthält alle drei Bücher in einem Buch.\n")
+    readme.insert(3, "**Alles auf einmal:** [`alle-buecher.txt`](alle-buecher.txt) enthält alle Bücher in einem Buch.\n")
     open(os.path.join(out_dir, "README.md"), "w").write("\n".join(readme))
     if "--test" in sys.argv:
         p = sys.argv[sys.argv.index("--test") + 1]

@@ -49,9 +49,9 @@ Blueprints/
 
 ---
 
-## 📚 Blaupausen-Bücher (Start / Mittel / Late)
+## 📚 Blaupausen-Bücher (nach Thema)
 
-Fertige Bücher unter [`Blueprints/Books/`](Blueprints/Books/README.md) – Schmelzen, Bergbaufelder, Dampfkraftwerk, Doppelgleis mit Kurve, Lade-/Entladebahnhöfe mit Wendeschleife und Raumschiffe für jede Spielphase.
+Fertige Bücher unter [`Blueprints/Books/`](Blueprints/Books/README.md), ein Buch pro Thema: Züge, Wissenschaft, Schaltkreise, Schmelzen/Bergbau, Energie, Öl, Zwischenprodukte, Logistik, Militär, Module, Raumschiffe und je ein Buch für Vulcanus, Fulgora, Gleba, Aquilo. Innerhalb eines Buchs von früh nach spät sortiert.
 Sie werden mit `tools/gen.py` erzeugt und mit `tools/check.sh` im echten Factorio geprüft. Server-Version und Mods stehen in [`SERVER.md`](SERVER.md).
 Aktualisieren: Skill `factorio-repo-update` (`.claude/skills/`) bzw. `tools/server_stand.sh` → `tools/gen.py` → `tools/check.sh`.
 
