@@ -159,6 +159,18 @@ local function setup(i, t)
       end
     end
   end
+  -- Modul-Anforderungen (im Spiel bringt sie ein Bot) direkt erfüllen
+  for _,px in pairs(s.find_entities_filtered{type="item-request-proxy"}) do
+    local tg = px.proxy_target
+    if tg and tg.valid then
+      for _,rq in pairs(px.item_requests) do
+        local inv = tg.get_module_inventory()
+        local n = inv and inv.insert{name=rq.name, quality=rq.quality, count=rq.count} or 0
+        if n < rq.count then out(t.name, "FEHLER Anforderung nicht erfüllbar:", rq.name, tg.name) r.ok=false end
+      end
+    end
+    px.destroy()
+  end
   local rest = s.count_entities_filtered{name="entity-ghost"}
   if rest > 0 then out(t.name, "FEHLER Geister übrig", rest) r.ok=false end
   inv.destroy()
@@ -186,12 +198,24 @@ local function setup(i, t)
     for _,e in pairs(s.find_entities_filtered{type={"boiler","inserter"}}) do e.insert{name="coal", count=20} end
   elseif f == "smelter" then
     r.lines = {}
+  elseif f == "robo" then
+    local L = t.logistic
+    local function at(p, name) return s.create_entity{name=name, position={p[1] + off.x + 0.5, p[2] + off.y + 0.5}, force="player"} end
+    local rp = s.find_entities_filtered{name="roboport", position={L.robots[1] + off.x, L.robots[2] + off.y}, radius=1}[1]
+    rp.insert{name="logistic-robot", count=10}
+    local pv = at(L.provider, "passive-provider-chest"); pv.insert{name=L.item, count=500}
+    local rq = at(L.requester, "requester-chest")
+    local pt = rq.get_logistic_point(defines.logistic_member_index.logistic_container)
+    local sec = pt.add_section()
+    sec.set_slot(1, {value={name=L.item, quality="normal"}, min=100})
+    r.req = rq
   elseif f == "defense" then
     for _,it in pairs(t.chest_items or {}) do
       for _,c in pairs(s.find_entities_filtered{type="container"}) do c.insert{name=it[1], count=it[2]} end
     end
-  elseif f == "nuclear" then
+  elseif f == "nuclear" or f == "fusion" then
     for _,re in pairs(s.find_entities_filtered{type="reactor"}) do re.insert{name="uranium-fuel-cell", count=10} end
+    for _,re in pairs(s.find_entities_filtered{type="fusion-reactor"}) do re.insert{name="fusion-power-cell", count=10} end
     for _,h in pairs(s.find_entities_filtered{type={"reactor","heat-pipe","boiler"}}) do h.temperature = 900 end
     local sub = s.find_entities_filtered{type="electric-pole"}[1]
     for dx=-8,8 do for dy=-8,8 do
@@ -205,6 +229,19 @@ local function setup(i, t)
     end end
     local j = t.load_mw * 1e6 / 60
     r.load.power_production = 0; r.load.electric_buffer_size = j * 2; r.load.power_usage = j
+    if t.start_mw then   -- kleine Starthilfe von außen
+      for dx=-8,8 do for dy=-8,8 do
+        if not r.start then
+          local pp = {sub.position.x+dx, sub.position.y+dy}
+          if s.can_place_entity{name="electric-energy-interface", position=pp, force="player"} then
+            local ei = s.create_entity{name="electric-energy-interface", position=pp, force="player"}
+            if ei.is_connected_to_electric_network() then r.start = ei else ei.destroy() end
+          end
+        end
+      end end
+      local js = t.start_mw * 1e6 / 60
+      r.start.power_usage = 0; r.start.electric_buffer_size = js; r.start.power_production = js
+    end
   elseif f == "hub" then
     local hub = s.find_entities_filtered{type="space-platform-hub"}[1]
     for _,it in pairs(t.hub_items or {}) do hub.insert{name=it[1], count=it[2]} end
@@ -256,7 +293,7 @@ local function step(i, r, tick)
       end
     end
   end
-  if t.feeds and r.ok then
+  if t.feeds and r.ok and (not t.feed_ticks or tick < t.feed_ticks) then
     if not r.feedents then
       r.feedents = {}
       for _,f in ipairs(t.feeds) do
@@ -345,6 +382,61 @@ local function report(i, r)
       local turrets_lost = false
       for _,l in pairs(lost) do if not l:find("wall") then turrets_lost = true end end
       if alive > 0 or turrets_lost or #r.enemies == 0 then r.ok = false end
+    end
+  elseif t.sim == "quality" then
+    local q = {}
+    for _,bl in pairs(s.find_entities_filtered{type={"transport-belt","container"}}) do
+      local cs = bl.type == "container" and bl.get_inventory(defines.inventory.chest).get_contents() or bl.get_transport_line(1).get_contents()
+      if bl.type ~= "container" then for _,c in pairs(bl.get_transport_line(2).get_contents()) do cs[#cs+1] = c end end
+      for _,c in pairs(cs) do local qn = type(c.quality) == "string" and c.quality or (c.quality and c.quality.name) or "normal"; if qn ~= "normal" then q[qn] = (q[qn] or 0) + c.count end end
+    end
+    local rec, asm = 0, 0
+    for _,m in pairs(s.find_entities_filtered{type="furnace"}) do rec = rec + m.products_finished end
+    for _,m in pairs(s.find_entities_filtered{type="assembling-machine"}) do asm = asm + m.products_finished end
+    local t2 = {}; for k,v in pairs(q) do t2[#t2+1] = k .. "=" .. v end
+    if t.verbose then
+      for _,m in pairs(s.find_entities_filtered{type={"furnace","assembling-machine"}}) do
+        local mi = m.get_module_inventory()
+        local st = m.status; for k,v in pairs(defines.entity_status) do if v == st then st = k end end
+        out(t.name, "  M", m.name, m.position.x - r.off.x, mi and serpent.line(mi.get_contents()) or "-", m.get_recipe() and m.get_recipe().name, st, m.products_finished)
+      end
+      for _,bl in pairs(s.find_entities_filtered{type="transport-belt"}) do
+        if math.abs(bl.position.y - r.off.y - 1.5) < 0.1 and bl.position.x - r.off.x < 2 then out(t.name, "  B", bl.position.x - r.off.x, serpent.line(bl.get_transport_line(1).get_contents()), serpent.line(bl.get_transport_line(2).get_contents())) end
+      end
+    end
+    out(t.name, "Qualität: Montagen", asm, "Recycler", rec, "bessere Qualität:", table.concat(t2, " "))
+    if rec == 0 or asm == 0 or not q.uncommon then r.ok = false end
+  elseif t.sim == "fusion" then
+    local work, tn = 0, 0
+    for _,g in pairs(s.find_entities_filtered{type="fusion-generator"}) do tn = tn + 1; if g.status == defines.entity_status.working then work = work + 1 end end
+    local mw = r.load.energy / (t.load_mw * 1e6 / 60) * 100
+    local cold, hot = 0, 0
+    for _,p in pairs(s.find_entities_filtered{type="pipe"}) do cold = cold + p.get_fluid_count("fluoroketone-cold"); hot = hot + p.get_fluid_count("fluoroketone-hot") end
+    out(t.name, "Fusion: Generatoren laufen", work, "von", tn, "Last gedeckt %", math.floor(mw), "Fluorketon kalt/heiß in Rohren", math.floor(cold), math.floor(hot))
+    if work < tn or mw < 95 then r.ok = false end
+  elseif t.sim == "robo" then
+    local nets = {}
+    local n = 0
+    for _,rp in pairs(s.find_entities_filtered{name="roboport"}) do
+      local ln = rp.logistic_network
+      local id = ln and ln.network_id or -1
+      if not nets[id] then nets[id] = true; n = n + 1 end
+    end
+    local got = r.req.get_item_count(t.logistic.item)
+    out(t.name, "Roboports: Logistiknetze", n, "geliefert per Bot", got)
+    if n ~= 1 or nets[-1] or got == 0 then r.ok = false end
+  elseif t.sim == "belts" then
+    for _,eb in pairs(t.expect_belts) do
+      local bl = s.find_entities_filtered{type={"transport-belt","underground-belt"}, position={eb[1] + r.off.x, eb[2] + r.off.y}}[1]
+      if not bl then out(t.name, "FEHLER kein Band bei", eb[1], eb[2]) r.ok = false
+      else
+        local own, other = 0, {}
+        for li=1,2 do for _,c in pairs(bl.get_transport_line(li).get_contents()) do
+          if c.name == eb[3] then own = own + c.count else other[#other+1] = c.name end
+        end end
+        out(t.name, "Band", eb[1], eb[2], eb[3], own, #other > 0 and ("FREMD: " .. table.concat(other, ",")) or "")
+        if own == 0 or #other > 0 then r.ok = false end
+      end
     end
   elseif t.sim == "silo" then
     local parts = 0

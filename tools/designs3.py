@@ -1,6 +1,8 @@
 """Züge (Kreuzungen, Abzweig, Wartebereich, Durchgangs-/Flüssigkeitsbahnhof), Atomkraft, Verteidigung, Module, Raketensilo."""
 from bp import BP, Rail, N, E, S, W
 
+MP_ = "medium-electric-pole"
+
 # ------------------------------------------------------------------ Kreuzungen
 # Arme im Uhrzeigersinn: 0 = Süd, 1 = West, 2 = Nord, 3 = Ost. Alles wird für den Südarm gezeichnet
 # (Einfahrt x=3 nach Norden, Ausfahrt x=-1 nach Süden) und um die Mitte (1,1) gedreht.
@@ -230,4 +232,115 @@ def rocket_silo(label, desc=""):
     b.autowire()
     b.sim = dict(power=True, sim="silo", feeds=[["belt", -0.5, 10.5, "rocket-fuel", "rocket-fuel"],
                                                 ["belt", -0.5, 11.5, "low-density-structure", "processing-unit"]])
+    return b
+
+
+# ------------------------------------------------------------------ Qualität
+QUAL = ["normal", "uncommon", "rare", "epic", "legendary"]
+
+
+def _mods(name, n=4):
+    return [{"id": {"name": name}, "items": {"in_inventory": [{"inventory": 4, "stack": i} for i in range(n)]}}]
+
+
+def quality_loop(label, recipe="electronic-circuit", items=("iron-plate", "copper-cable"), desc=""):
+    """Qualitäts-Schleife: 5 Montagen (normal bis legendär, je eigenes Rezept-Qualität), Qualitätsmodule 3 in den ersten vier.
+    Band A (oben): frische Zutaten nur für die normale Montage. Band B: Zutaten aus den Recyclern (alle Qualitäten),
+    jede Montage nimmt nur ihre Qualität. Band O (unten, fließt nach Westen): Produkte -> Filter holt Legendäre raus,
+    der Rest geht in 2 Recycler (mit Qualitätsmodulen), die ihr Ergebnis wieder vorne auf Band B legen."""
+    b = BP(label, desc, icons=["recycler", "quality-module-3", recipe])
+    n = len(QUAL)
+    L = 3 * n + 1
+    for x in range(0, L):
+        b.add("fast-transport-belt", x + 0.5, 0.5, E)               # A
+    for x in range(-5, L):
+        b.add("fast-transport-belt", x + 0.5, 1.5, E)               # B
+    b.add("steel-chest", L + 0.5, 1.5)                               # Überlauf von B
+    for x in range(L - 1, -6, -1):
+        b.add("fast-transport-belt", x + 0.5, 7.5, W)               # O
+    for k, q in enumerate(QUAL):
+        x = 3 * k
+        b.add("assembling-machine-3", x + 1.5, 4.5, recipe=recipe, recipe_quality=q,
+              items=_mods("quality-module-3") if q != "legendary" else _mods("speed-module-3"))
+        if k == 0:
+            b.add("long-handed-inserter", x + 0.5, 2.5, N)           # A -> normale Montage
+        b.add("fast-inserter", x + 1.5, 2.5, N)                      # B -> Montage (nur passende Qualität)
+        b.add("fast-inserter", x + 1.5, 6.5, N)                      # Montage -> O
+        if k % 2 == 0:
+            b.add(MP_, x + 2.5, 2.5); b.add(MP_, x + 2.5, 6.5)
+    leg = [{"index": 1, "name": recipe, "quality": "legendary", "comparator": "="}]
+    b.add("fast-inserter", -0.5, 8.5, N, use_filters=True, filters=leg)   # Legendäre -> Kiste
+    b.add("steel-chest", -0.5, 9.5)
+    for rx in (-2, -4):
+        b.add("recycler", rx, 4, N, items=_mods("quality-module-3"))  # legt das Ergebnis vorne auf Band B
+        b.add("fast-inserter", rx - 0.5, 6.5, S)                      # O -> Recycler
+    b.add(MP_, -0.5, 4.5); b.add(MP_, -5.5, 4.5); b.add(MP_, 0.5, 8.5)
+    b.autowire()
+    b.sim = dict(power=True, sim="quality", feeds=[["belt", 0.5, 0.5, items[0], items[1]]])
+    return b
+
+
+# ------------------------------------------------------------------ Fusion
+def fusion_plant(label, desc=""):
+    """1 Fusionsreaktor + 2 Fusionsgeneratoren (100 MW, Reaktor braucht selbst 10 MW). Heißes Fluorketon geht in
+    eine Kryo-Anlage (Kühlen), kaltes zurück in den Reaktor. Brennstoff: Fusionszellen."""
+    b = BP(label, desc, icons=["fusion-reactor", "fusion-generator"])
+    b.add("fusion-reactor", 0, 0)
+    for gx in (0.5, -2.5):
+        b.add("fusion-generator", gx, -5.5, N)        # Plasma kommt unten aus dem Reaktor
+    b.add("pipe", 1.5, -8.5); b.add("pipe", -3.5, -8.5)  # heißes Fluorketon (nicht die Plasma-Ausgänge in der Mitte)
+    for x in range(-4, 2):
+        b.add("pipe", x + 0.5, -9.5)
+    b.add("cryogenic-plant", -0.5, -12.5, N, recipe="fluoroketone-cooling")
+    for x in range(-3, 4):
+        b.add("pipe", x + 0.5, -15.5)                 # kalt
+    for y in range(-15, -1):
+        b.add("pipe", 3.5, y + 0.5)
+    b.add("substation", 5, -6)
+    b.sim = dict(sim="fusion", load_mw=80, start_mw=15, feeds=[["fluid", 3.5, -1.5, "fluoroketone-cold"]], feed_ticks=600)
+    return b
+
+
+# ------------------------------------------------------------------ Logistik
+def roboport_grid(label, desc=""):
+    """2x2 Roboports im 48er-Raster (Logistikbereiche berühren sich), Strom über große Masten (Abstand 24).
+    Lückenlos aneinanderreihbar."""
+    b = BP(label, desc, icons=["roboport", "big-electric-pole"])
+    for ox in (0, 48):
+        for oy in (0, 48):
+            b.add("roboport", ox, oy)
+            b.add("big-electric-pole", ox - 3, oy)        # versorgt den Roboport
+            b.add("big-electric-pole", ox + 21, oy)
+            b.add("big-electric-pole", ox - 3, oy + 24)
+    b.autowire()
+    b.sim = dict(power=True, sim="robo", logistic=dict(robots=(0, 0), provider=(50, 50), requester=(2, 3), item="iron-plate"))
+    return b
+
+
+def bus_tap(label, k=1, priority=False, belt="fast-transport-belt", ug="fast-underground-belt", splitter="fast-splitter", desc=""):
+    """Main-Bus mit 4 Bändern (nach Norden, x=0..3). Band k wird per Splitter angezapft, der Abzweig geht nach Osten
+    raus; die Bänder rechts davon tauchen per Unterflur darunter durch. priority: Abzweig hat Vorrang."""
+    b = BP(label, desc, icons=[splitter, belt])
+    H = 10
+    for j in range(4):
+        x = j + 0.5
+        for y in range(H):
+            yc = -y - 0.5
+            if j == k + 1 and -5.5 <= yc <= -2.5 or j > k + 1 and -5.5 <= yc <= -3.5 or j == k and yc == -3.5:
+                continue
+            b.add(belt, x, yc, N)
+        if j == k + 1:
+            b.add(ug, x, -2.5, N, type="input"); b.add(ug, x, -5.5, N, type="output")
+        elif j > k + 1:
+            b.add(ug, x, -3.5, N, type="input"); b.add(ug, x, -5.5, N, type="output")
+    kw = dict(output_priority="right") if priority else {}
+    b.add(splitter, k + 1, -3.5, N, **kw)
+    if k == 3:
+        b.add(belt, 4.5, -4.5, E)
+    for x in range(k + 1, 8):
+        if not (k == 3 and x == 4):
+            b.add(belt, x + 0.5, -4.5, E)
+    items = ["iron-plate", "copper-plate", "coal", "stone"]
+    b.sim = dict(sim="belts", feeds=[["belt", j + 0.5, -0.5, items[j], items[j]] for j in range(4)],
+                 expect_belts=[[j + 0.5, -H + 0.5, items[j]] for j in range(4)] + [[7.5, -4.5, items[k]]])
     return b
