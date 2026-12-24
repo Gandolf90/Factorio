@@ -1,0 +1,294 @@
+# Sammelbuch
+
+Das große Blaupausen-Buch aus den **Spiel-Blaupausen** des Servers (Factorio01, Spielstand `koenig_server`), hochgeladen von Matze.
+Stand: 24.12.2026 · 1.374 Blaupausen, 11 Abrisspläne, 8 Upgrade-Pläne · viele davon Community-Bücher (z. B. Cedric's All you can Rail, ETSV, Factorio Master Class).
+
+**Importieren:** Inhalt von [`sammelbuch.txt`](sammelbuch.txt) kopieren → im Spiel Blaupausen-Bibliothek → „Blaupause importieren“.
+
+Einzeln ausgelesen: Matzes Schmelzen und Gießereien unter [`Schmelzen/`](Schmelzen).
+
+**Neu auslesen** (z. B. wenn Matze etwas ergänzt): Spielstand vom Server holen, lokal mit Factorio-Headless und RCON starten und
+`/sc helpers.write_file("sammelbuch.txt", game.blueprints[1].export_record())` ausführen. Die Datei landet in `script-output/`.
+
+## Inhalt
+
+- 📘 **Schaltkreise**
+  - (ohne Namen)
+  - (ohne Namen)
+  - (ohne Namen)
+  - (ohne Namen)
+  - (ohne Namen)
+  - (ohne Namen)
+  - (ohne Namen)
+  - (ohne Namen)
+  - (ohne Namen)
+  - (ohne Namen)
+- 📘 **Produktion**
+  - 📘 **Schmelzen**
+  - 📘 **Gießerein**
+  - 📘 **Kunststoff**
+  - Förderbandproduktion
+  - Roboterproduktion
+  - Öl-Balanced
+  - Raketentreibstoff
+  - Uran Prozess
+  - 📘 **Module**
+  - 📘 **Stromerzeugung**
+    - 📘 **Fusion Power [item=fusion-power-cell]**
+- 📘 **Stuff (Fulgora Upcycling)**
+  - All rareties [virtual-signal=signal-any-quality] (Electromagnetic)
+  - All rareties [virtual-signal=signal-any-quality] (Assemblers)
+  - Recycle Exess to Legendary [quality=legendary]
+  - Recycle Exess to Legendary [quality=legendary]
+  - Gleba Base (Mall+All)
+  - (ohne Namen)
+  - (ohne Namen)
+  - (ohne Namen)
+  - (ohne Namen)
+  - Ship - Speedy
+  - Forschungsschiff
+- 📘 **Wissenschaft**
+  - 1.5 Automation + Logistic Science / sec
+  - 1.5 Utility Science / sec
+  - 1.5 Production Science / sec
+  - 1.5 Chemical Science / sec
+  - 1.5 Military Science / sec
+- 📘 **Vampiric Railways**
+  - Straight Rail Small
+  - Longer Straight Rail
+  - Diagonal Rail
+  - Diagnol Rail Turn
+  - Rail Turn
+  - T Crossing Rail
+  - Trail Crossing Straight Wires
+  - North Star Crossing
+  - Round - About
+  - U - Turn
+  - Passing Loop
+  - Passing Loop EXIT Only
+  - Passing Loop ENTRANCE Only
+  - 1 Way Passing Loop
+  - Circle
+  - Small Stacking Yard
+  - Stacking Yard
+  - Stack yard Fliped
+  - Stack Yard Completed
+  - Diagonal Buffer
+  - Diagonal Buffer Flipped
+  - Small DIagonal Buffer
+  - Diagonal Buffer Opposite
+  - Loading Station
+  - Unloading Station
+  - Oil Loading Station
+  - Oil Unloading Station
+  - 4x Unloading Station
+  - Loading Station
+  - Unloading Station
+  - [item=copper-ore]Loading Station
+  - [item=iron-ore]Loading
+  - Fuel Station
+- 📘 **Cedric's All you can Rail V2.9 Space Age**
+  - 2W Kurve
+  - 2W Gerade Lang
+  - 2W Gerade Kurz
+  - 2W Kreuzung
+  - 2W T-Kreuz
+  - 2W U-Turn
+  - 4W Switch
+  - 4W Gerade kurz
+  - 4W Gerade Lang
+  - 4W Kurve
+  - + 4/4/4/4 Kreuzung
+  - + 4/4/4/2 Kreuzung
+  - + 4/2/2/4 Kreuzung
+  - + 4/2/2/2 Kreuzung
+  - + 4/4/2/2 Kreuzung
+  - T 4/4/4 Kreuzung
+  - T 4/2/4 Kreuzung
+  - T 4/4/2 Kreuzung rechts
+  - T 4/4/2 Kreuzung links
+  - T 4/2/2 Kreuzung links
+  - T 2/2/4 Kreuzung rechts
+  - T 2/4/2 Kreuzung unten
+  - Prestige Junction
+  - U-Turn Ende 4
+  - U-Turn Gerade
+  - U-Turn Gerade Doppel
+  - Unloading 4 Waggon
+  - Loading 4 Waggon
+  - L Mega Unloading 4 Waggon 4 Station
+  - R Mega Unloading 4 Waggon 4 Station
+  - L Mega Loading 4 Waggon 4 Station
+  - R Mega Loading 4 Waggon 4 Station
+  - Unloading Fluid 4 Waggon
+  - Loading Fluid 4 Waggon
+  - Depot klein
+  - Depot groß
+  - Train Group Copy
+  - (ohne Namen)
+  - (ohne Namen)
+- 📘 **Rails**
+  - 📘 **Ground**
+  - 📘 **Level Switch**
+  - 📘 **Elevated**
+  - 📘 **Interchanges**
+  - 📘 **Ground Entry/Exit**
+  - 📘 **Elevated Entry/Exit**
+  - 📘 **Hyper- modular**
+  - 📘 **Elev. Hyper- modular**
+  - 📘 **Solar Hyper- modular**
+  - 📘 **Solar Ground**
+  - 📘 **Solar Level Switch**
+  - 📘 **Solar Interchanges**
+  - 📘 **Stations**
+    - 📘 **Platforms**
+    - 📘 **Providers**
+    - 📘 **Requesters**
+    - 📘 **Depots**
+    - 📘 **Refuelling**
+    - 📘 **Stackers**
+      - 📘 **12 Car**
+      - 📘 **11 Car**
+      - 📘 **10 Car**
+      - 📘 **9 Car**
+      - 📘 **8 Car**
+      - 📘 **7 Car**
+      - 📘 **6 Car**
+      - 📘 **5 Car**
+      - 📘 **4 Car**
+      - 📘 **3 Car**
+      - 📘 **2 Car**
+    - 📘 **Bufferless [virtual-signal=signal-item-parameter]Providers**
+    - 📘 **Inline [virtual-signal=signal-item-parameter] Providers**
+    - 📘 **Inline [virtual-signal=signal-item-parameter] Requesters**
+    - 📘 **Inline Depots**
+    - 📘 **Stackers 2-Headed**
+      - 📘 **Stacker**
+    - 📘 **Inline [virtual-signal=signal-fluid-parameter] Providers**
+    - 📘 **Inline [virtual-signal=signal-fluid-parameter] Requesters**
+  - 📘 **Trains**
+  - 📘 **[planet=nauvis] Wall**
+  - 📘 **Solar Arrays**
+  - 📘 **Mixed Elev. Cityblock**
+  - Roboport
+  - Roboport Small Grid
+  - (ohne Namen)
+- 📘 **Modular Stations 1-4**
+  - Station/Depot Entry - Left
+  - Station/Depot Entry - Right
+  - Load Front - 1-4
+  - Bulk Load Front - 1-4
+  - Load Back - 1-4
+  - Bulk Load Back - 1-4
+  - Unload Front - 1-4
+  - Bulk Unload Front - 1-4
+  - Unload Back - 1-4
+  - Bulk Unload Back - 1-4
+  - Fluid Load - 1-4
+  - Fluid Unload - 1-4
+  - Load Front - 1-2
+  - Load Back - 1-2
+  - Unload Front - 1-2
+  - Unload Back - 1-2
+  - Fluid Load - 1-2
+  - Fluid Unload - 1-2
+  - Stacker
+- 📘 **Train Stations (1-4) - FACTORIO MASTER CLASS**
+  - 📘 **Red Belt Stations**
+  - 📘 **Blue Belt Stations**
+  - 📘 **Liquid Stations**
+- 📘 **Gleise**
+  - 📘 **2 [img=item/rail]**
+  - 📘 **4 [img=item/rail]**
+  - 📘 **Entry/Exit**
+  - 📘 **Diagonal Entry/Exit**
+  - 📘 **4:2:1 [img=item/rail]**
+  - 📘 **4:2:1 [img=item/rail] Diagonal**
+  - 📘 **2&4 [img=item/rail] Split Junctions**
+  - Safe Rail Crossing (2 Lane)
+  - Safe Rail Crossing (4 Lane)
+  - Stacker
+  - Stacker ohne Bänder
+  - (ohne Namen)
+  - Entladebahnhof
+- 📘 **Plattformen**
+  - Plattform
+  - (ohne Namen)
+  - USS Voyager
+- 📘 **Gleba**
+  - Fast Belts, AM2
+  - Express Belts, AM3
+  - 4-Planets Tech
+  - How to use
+- 📘 **Förderbandteiler etc.**
+  - 8 to 8 Inline Half ~JohnyDL
+  - 8 to 4
+  - 4 Way Balancer
+  - 4 Way Exit
+  - (ohne Namen)
+- 📘 **(ohne Namen)**
+  - 📘 **SC Set**
+    - 📘 **SC |--|**
+    - 📘 **SC |--|--|--|**
+    - 📘 **LHD SC |--|**
+    - 📘 **LHD SC |--|--|--|**
+  - 📘 **Zeug**
+    - 📘 **Non-Solar**
+      - 📘 **Entry/Exit**
+      - 📘 **2 [img=item/rail]**
+      - 📘 **4 [img=item/rail]**
+      - 📘 **Diagonal Entry/Exit**
+      - 📘 **4:2:1 [img=item/rail]**
+      - 📘 **4:2:1 [img=item/rail] Diagonal**
+      - 📘 **2&4 [img=item/rail] Split Junctions**
+    - 📘 **Solar**
+      - 📘 **2 [img=item/rail] [img=item/solar-panel]**
+      - 📘 **4 [img=item/rail] [img=item/solar-panel]**
+      - 📘 **Entry/Exit**
+      - 📘 **Diagonal Entry/Exit**
+      - 📘 **4:2:1 [img=item/rail] [img=item/solar-panel]**
+      - 📘 **4:2:1 [img=item/rail] [img=item/solar-panel] Diagonal**
+      - 📘 **2&4 [img=item/rail] [img=item/solar-panel] Split Junctions**
+    - 📘 **Wall**
+      - 📘 **Gates**
+      - 📘 **Maintenance**
+      - 📘 **Maintenance - no Artillery**
+    - 📘 **Train Stations**
+      - 📘 **VANILLA**
+        - 📘 **Providers**
+        - 📘 **Requesters**
+        - 📘 **Depots**
+      - 📘 **Stackers**
+        - 📘 **3 Car**
+        - 📘 **11 Car**
+        - 📘 **10 Car**
+        - 📘 **9 Car**
+        - 📘 **8 Car**
+        - 📘 **7 Car**
+        - 📘 **6 Car**
+        - 📘 **5 Car**
+        - 📘 **4 Car**
+        - 📘 **2 Car**
+        - 📘 **12 Car**
+    - 📘 **Tiles**
+      - 📘 **Designing Modded**
+      - 📘 **Grid Modded**
+      - 📘 **Designing Vanilla**
+      - 📘 **Grid Vanilla**
+  - 📘 **ETSV7.1 by Till223/Kano96**
+- Tree Power
+- Panzer
+- Simple Timer Circuit
+- Aussenposten
+- Radar
+- (ohne Namen)
+- (ohne Namen)
+- (ohne Namen)
+- Laserturmwand
+- Mauer schräg
+- Erzförderline (ohne Platzverlust)
+- (ohne Namen)
+- Fusion 1.4GW
+- Fusion 1.4GW
+- Simple Blaupause
+- Flüssigkeiten-Zugstation
