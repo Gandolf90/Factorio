@@ -916,3 +916,21 @@ def repo_ship(path, label, desc="", **sim):
     return repo_bp(path, label, desc, platform=True, sim="hub", expect=[], **sim,
                    hub_items=[("metallic-asteroid-chunk", 30), ("carbonic-asteroid-chunk", 30), ("oxide-asteroid-chunk", 30),
                               ("firearm-magazine", 200), ("piercing-rounds-magazine", 200), ("rocket", 100), ("explosive-rocket", 100)])
+
+
+# ------------------------------------------------------------------ Matzes Schmelzen aus dem Sammelbuch (Server-Spiel-Blaupausen)
+def matze(name, label, desc, ore, fuel=False, extra=None, fluids=(), product=None, icons=None, swap=(), may_idle=None):
+    """Schmelze/Gießerei aus Blueprints/Sammelbuch/Schmelzen: Einspeisepunkte findet matze_feeds.heads().
+    Öfen: Erz + etwas Kohle als Mischspur. Gießereien: eine Spur Erz, eine Kalzit (swap = Bänder mit umgekehrten Spuren).
+    Flüssigkeiten kommen in die genannten Rohre."""
+    import os
+    from matze_feeds import heads
+    path = f"Blueprints/Sammelbuch/Schmelzen/{name}.txt"
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    lane = [ore] * 6 + ["coal"] if fuel else ore   # Mischspur etwa nach Verbrauch: viel Erz, wenig Kohle
+    feeds = [["belt", x, y, *(((extra, ore) if i in swap else (ore, extra)) if extra else (lane, lane))]
+             for i, (x, y) in enumerate(heads(os.path.join(root, path)))] + [["fluid", x, y, f] for x, y, f in fluids]
+    if product:   # Öfen: jede Schmelze muss Platten aufs Band bringen
+        return repo_bp(path, label, desc, icons=icons, power_all=True, sim="smelter", product=product, feeds=feeds,
+                       insert=[[f, "coal", 5] for f in ("stone-furnace", "steel-furnace")] if fuel else [], verbose=bool(os.environ.get("MATZE_DEBUG")))
+    return repo_bp(path, label, desc, icons=icons, power_all=True, sim="craft", feeds=feeds, power_ok=["small-lamp"], may_idle=may_idle or {})   # Deko-Lampen hängen im Spiel am Nachbarmodul

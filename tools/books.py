@@ -416,6 +416,30 @@ for _it in LATE:
 def _lbl(it):
     return it if isinstance(it, str) else it.label
 
+# ---- Nachtrag 24.12.2026: Matzes Schmelzen aus dem Sammelbuch (Spiel-Blaupausen des Servers)
+from designs3 import matze
+_M = "Von Matze (Sammelbuch auf dem Server). "
+START += [
+    matze("steinofen-24", "Schmelze (Matze): 24 Steinöfen", _M + "Erz und Kohle auf das Eingangsband.", "iron-ore", fuel=True, product="iron-plate", icons=["stone-furnace", "iron-plate"]),
+    matze("steinofen-48", "Schmelze (Matze): 48 Steinöfen", _M + "Erz und Kohle auf das Eingangsband.", "iron-ore", fuel=True, product="iron-plate", icons=["stone-furnace", "iron-plate"]),
+    matze("steinofen-96", "Schmelze (Matze): 96 Steinöfen", _M + "Erz und Kohle auf die Eingangsbänder.", "iron-ore", fuel=True, product="iron-plate", icons=["stone-furnace", "iron-plate"]),
+]
+MITTEL += [
+    matze("stahlofen-48", "Schmelze (Matze): 48 Stahlöfen", _M + "Erz und Kohle auf das Eingangsband.", "iron-ore", fuel=True, product="iron-plate", icons=["steel-furnace", "iron-plate"]),
+    matze("stahlofen-96", "Schmelze (Matze): 96 Stahlöfen", _M + "Erz und Kohle auf die Eingangsbänder.", "iron-ore", fuel=True, product="iron-plate", icons=["steel-furnace", "iron-plate"]),
+]
+LATE += [
+    matze("hocheffizienz", "Schmelze (Matze): Hocheffizienzschmelze (64 Elektroöfen, Beacons)", _M + "Erz auf die Eingangsbänder links.", "iron-ore", product="iron-plate", icons=["electric-furnace", "beacon"]),
+    matze("erz-eisen", "Vulcanus: Gießerei (Matze) Eisenerz -> Eisenplatten", _M + "Eisenerz und Kalzit aufs Eingangsband.", "iron-ore", extra="calcite", icons=["foundry", "iron-plate"]),
+    matze("erz-kupfer", "Vulcanus: Gießerei (Matze) Kupfererz -> Kupferplatten", _M + "Kupfererz und Kalzit aufs Eingangsband.", "copper-ore", extra="calcite", icons=["foundry", "copper-plate"]),
+    matze("erz-stahl", "Vulcanus: Gießerei (Matze) Eisenerz -> Stahl", _M + "Eisenerz und Kalzit auf die Eingangsbänder (je eine Spur, beim unteren Band andersherum). Für alle 8 Schmelz-Gießereien ein volles Band Erz einspeisen.", "iron-ore", extra="calcite", swap=(1,), may_idle={"iron-ore-melting": True}, icons=["foundry", "steel-plate"]),
+    matze("lava-eisen", "Vulcanus: Gießerei (Matze) Lava -> Eisenplatten", _M + "Kalzit aufs Band, Lava ins offene Rohr.", "calcite", fluids=[(21.5, 3.5, "lava")], icons=["foundry", "iron-plate"]),
+    matze("lava-kupfer", "Vulcanus: Gießerei (Matze) Lava -> Kupferplatten", _M + "Kalzit aufs Band, Lava ins offene Rohr.", "calcite", fluids=[(21.5, 3.5, "lava")], icons=["foundry", "copper-plate"]),
+    matze("lava-stahl", "Vulcanus: Gießerei (Matze) Lava -> Stahl", _M + "Kalzit aufs Band, Lava ins offene Rohr.", "calcite", fluids=[(46.5, 3.5, "lava")], icons=["foundry", "steel-plate"]),
+    matze("megaschmelze-giesserei", "Vulcanus: Megaschmelze (Matze) 16 Gießereien Kupfer", _M + "Geschmolzenes Kupfer rechts in die beiden Rohre.", "", fluids=[(-519.5, 108.5, "molten-copper"), (-519.5, 120.5, "molten-copper")], icons=["foundry", "copper-plate"]),
+]
+
+
 THEMES = [
     ("01-Zuege", "Züge", "Doppelgleis, Kurve, Kreuzungen, Wartebereich, End- und Durchgangsbahnhöfe 1-2 / 1-4 / 2-8, Flüssigkeitsbahnhöfe.", ["locomotive", "rail"],
      lambda l: any(w in l for w in ("gleis", "Kreuzung", "Abzweig", "Wartebereich", "bahnhof"))),
@@ -457,3 +481,4 @@ for _it in START + MITTEL + LATE:
     _groups[key].append(_it)
 for key, title, desc, icons, _ in THEMES:
     BOOKS.append((key, title, desc, icons, _groups[key]))
+

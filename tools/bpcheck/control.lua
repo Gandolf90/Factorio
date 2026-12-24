@@ -196,6 +196,22 @@ local function setup(i, t)
   if rest > 0 then out(t.name, "FEHLER Geister übrig", rest) r.ok=false end
   inv.destroy()
   -- Strom von außen
+  if t.power_all then   -- fremde Blaupausen: jede getrennte Mastreihe hängt im Spiel am Fabriknetz
+    local covered = {}
+    for _,p in pairs(s.find_entities_filtered{type="electric-pole"}) do
+      if not covered[p.electric_network_id] then
+        for dx=-8,8 do for dy=-8,8 do
+          if not covered[p.electric_network_id] then
+            local pp = {p.position.x+dx, p.position.y+dy}
+            if s.can_place_entity{name="electric-energy-interface", position=pp, force="player"} then
+              local ei = s.create_entity{name="electric-energy-interface", position=pp, force="player"}
+              if ei.electric_network_id == p.electric_network_id then covered[p.electric_network_id] = true else ei.destroy() end
+            end
+          end
+        end end
+      end
+    end
+  end
   if t.power then
     local poles = s.find_entities_filtered{type="electric-pole"}
     local done = false
@@ -361,7 +377,7 @@ local function step(i, r, tick)
       for _,f in ipairs(t.feeds) do
         local pos = {f[2] + r.off.x, f[3] + r.off.y}
         local e
-        if f[1] == "belt" then e = r.s.find_entities_filtered{type="transport-belt", position=pos}[1]
+        if f[1] == "belt" then e = r.s.find_entities_filtered{type={"transport-belt","underground-belt"}, position=pos}[1]
         else e = r.s.find_entities_filtered{type={"pipe","pipe-to-ground"}, position=pos}[1] end
         if not e then out(t.name, "FEHLER Einspeisepunkt fehlt", f[1], f[2], f[3]) r.ok = false end
         r.feedents[#r.feedents+1] = {f, e}
@@ -372,10 +388,11 @@ local function step(i, r, tick)
       if e and e.valid then
         if f[1] == "belt" then
           for li,nm in pairs({[defines.transport_line.left_line]=f[4], [defines.transport_line.right_line]=f[5]}) do
-            if type(nm) == "table" then nm = nm[(tick % #nm) + 1] end   -- Mischspur
+            local mix = type(nm) == "table" and nm
+            if mix then nm = mix[((fe.n or 0) % #mix) + 1] end   -- Mischspur: nach jedem Stück wechseln (nicht nach Tick)
             if nm and nm ~= "" then
               local l = e.get_transport_line(li)
-              if l.can_insert_at_back() then l.insert_at_back({name=nm}) end
+              if l.can_insert_at_back() then l.insert_at_back({name=nm}) if mix then fe.n = (fe.n or 0) + 1 end end
             end
           end
         elseif f[4] and f[4] ~= "" then
@@ -404,6 +421,7 @@ local function report(i, r)
       bad[e.name] = (bad[e.name] or 0) + 1
     end
   end
+  for _,n in pairs(t.power_ok or {}) do if bad[n] then out(t.name, "Hinweis ohne Strom (erlaubt):", n, bad[n]) bad[n] = nil end end
   for n,c in pairs(bad) do out(t.name, "FEHLER ohne/zu wenig Strom:", n, c) r.ok=false end
   local frozen = {}
   for _,e in pairs(s.find_entities_filtered{force="player"}) do
@@ -590,6 +608,18 @@ local function report(i, r)
     local onbelt = 0
     for _,b in pairs(s.find_entities_filtered{type="transport-belt"}) do onbelt = onbelt + b.get_item_count(t.product) end
     out(t.name, "Schmelze: Platten", done, "untätige Öfen", idle, "auf Band", onbelt)
+    if t.verbose then
+      local st = {}
+      for _,e in pairs(s.find_entities_filtered{type={"furnace","inserter"}}) do
+        local k = e.status; for n,v in pairs(defines.entity_status) do if v == k then k = n end end
+        st[e.name .. "/" .. tostring(k)] = (st[e.name .. "/" .. tostring(k)] or 0) + 1
+      end
+      local items = {}
+      for _,b in pairs(s.find_entities_filtered{type={"transport-belt","underground-belt","splitter"}}) do
+        for i=1,2 do for _,c in pairs(b.get_transport_line(i).get_contents()) do items[c.name] = (items[c.name] or 0) + c.count end end
+      end
+      out(t.name, "  Status", serpent.line(st), "Bänder", serpent.line(items))
+    end
     if idle > 0 or onbelt == 0 then r.ok = false end
   elseif t.sim == "mine" then
     local ore, idle = 0, 0
